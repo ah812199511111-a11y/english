@@ -1,5 +1,5 @@
-var CACHE = 'engli-v8';
-var ASSETS = ['./', './index.html', './assets/app.css?v=8', './assets/app.js?v=8', './assets/data.js?v=8', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
+var CACHE = 'engli-v9';
+var ASSETS = ['./', './index.html', './assets/app.css?v=9', './assets/app.js?v=9', './assets/data.js?v=9', './assets/data-a2.js?v=9', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
