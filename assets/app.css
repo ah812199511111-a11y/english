@@ -96,7 +96,7 @@ p{margin:0}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;box-shadow:0 6px 16px rgba(13,148,136,.28);width:100%}
 .btn-indigo{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28);width:100%}
-.btn-ghost{background:#eef2f7;color:#334155}
+.btn-ghost{background:#e8eef7;color:#334155;border:1px solid #d9e2ef}
 .btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
 .btn[disabled]{opacity:.5;box-shadow:none}
 .btn-sm{padding:8px 13px;font-size:13px;border-radius:11px}
