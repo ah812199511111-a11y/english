@@ -159,7 +159,7 @@
     }).join('') + '</div>';
   }
   function renderHome() {
-    var nl = nextUp(), a1 = C.levels[0], st = levelStats(a1);
+    var nl = nextUp(), a1 = (nl && nl.level) || C.levels[0], st = levelStats(a1);
     var hero;
     if (nl) {
       hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">كمّل من حيث وقفت</div><div class="t" dir="auto">' + esc(nl.lesson.title) + '</div><div class="d">' + esc(nl.unit.title) + '</div></div>' +
@@ -175,8 +175,8 @@
       '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
       '<h1>إنجليزي من الصفر</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
-      '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips('a1') + '</div>' +
-      '<div class="section"><div class="section-head"><h2>مسارك في A1</h2><a href="#/level/a1">التفاصيل</a></div>' + pathHTML(a1.units, 'a1') + '</div>' +
+      '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
+      '<div class="section"><div class="section-head"><h2>مسارك في ' + esc(a1.code) + '</h2><a href="#/level/' + a1.id + '">التفاصيل</a></div>' + pathHTML(a1.units, a1.id) + '</div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
