@@ -141,7 +141,7 @@
       var p = unitPct(u), done = p === 100;
       return '<button class="node ' + (done ? 'done' : '') + '" data-act="go" data-href="/unit/' + u.id + '">' +
         '<div class="bub" style="--p:' + p + '"><i>' + (u.icon || '📘') + '</i></div>' +
-        '<div class="node-t grow"><h3>' + esc(u.title) + '</h3><div class="sub">' + u.lessons.length + ' دروس · ' + (done ? 'خلصت' : p + '%') + '</div></div>' +
+        '<div class="node-t grow"><h3 dir="auto">' + esc(u.title) + '</h3><div class="sub">' + u.lessons.length + ' دروس · ' + (done ? 'خلصت' : p + '%') + '</div></div>' +
         '<div class="go-ic">' + (done ? '✓' : '‹') + '</div></button>';
     }).join('') + '</div>';
   }
@@ -149,7 +149,7 @@
     var nl = nextLesson(), a1 = C.levels[0], st = levelStats(a1);
     var hero;
     if (nl) {
-      hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">كمّل من حيث وقفت</div><div class="t">' + esc(nl.lesson.title) + '</div><div class="d">' + esc(nl.unit.title) + '</div></div>' +
+      hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">كمّل من حيث وقفت</div><div class="t" dir="auto">' + esc(nl.lesson.title) + '</div><div class="d">' + esc(nl.unit.title) + '</div></div>' +
         '<div class="ring-w">' + ringSVG(st.pct, 78, 7, '#fff') + '<b>' + st.pct + '%</b></div></div>' +
         '<button class="cta" data-act="open-lesson" data-id="' + nl.lesson.id + '">نبدأ ▶</button></div>';
     } else {
@@ -207,7 +207,7 @@
         var sc = S.lessons[le.id] && S.lessons[le.id].score;
         return '<button class="lesson-row ' + (done ? 'done' : '') + ' ' + (isQuiz ? 'quiz' : '') + '" data-act="open-lesson" data-id="' + le.id + '">' +
           '<div class="num">' + (done ? '✓' : (isQuiz ? '★' : (i + 1))) + '</div>' +
-          '<div class="grow"><h3>' + esc(le.title) + '</h3><div class="sub">' + esc(le.sub || '') + (done && sc ? ' · ' + sc + '%' : '') + '</div></div>' +
+          '<div class="grow"><h3 dir="auto">' + esc(le.title) + '</h3><div class="sub">' + esc(le.sub || '') + (done && sc ? ' · ' + sc + '%' : '') + '</div></div>' +
           '<div class="chev">‹</div></button>';
       }).join('') + '</div>' +
       (u.tip ? '<div class="section"><div class="card" style="background:#fffbeb;box-shadow:none;border:1px solid #fde68a"><div style="font-size:13.5px;color:#92400e"><b>نصيحة:</b> ' + esc(u.tip) + '</div></div></div>' : '') +
@@ -234,7 +234,7 @@
     app.innerHTML =
       '<div class="player"><div class="pbar-wrap"><div class="pbar-top">' +
       '<button class="icon-btn" data-act="exit">✕</button>' +
-      '<div class="grow"><div class="t truncate">' + esc(f.lesson.title) + '</div><div class="s">' + esc(f.unit.title) + ' · ' + (P.i + 1) + ' من ' + total + '</div></div>' +
+      '<div class="grow"><div class="t truncate" dir="auto">' + esc(f.lesson.title) + '</div><div class="s">' + esc(f.unit.title) + ' · ' + (P.i + 1) + ' من ' + total + '</div></div>' +
       '<div class="pill" style="background:#fff7ed;color:#c2410c">⚡ ' + S.xp + '</div></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
       '<div class="step" id="step"></div>' +
@@ -249,7 +249,7 @@
     btn.onclick = function () {
       if (isExercise && !P.checked) {
         var r = P.check ? P.check() : { ok: false };
-        if (!r.ready) { toast('جاوب الأول 🙂'); return; }
+        if (r && r.ready === false) { toast('جاوب الأول 🙂'); return; }
         P.checked = true;
         var rec = P.per[P.i] || (P.per[P.i] = { tries: 0 });
         rec.tries++;

@@ -1,4 +1,4 @@
-var CACHE = 'engli-v3';
+var CACHE = 'engli-v4';
 var ASSETS = ['./', './index.html', './assets/app.css', './assets/app.js', './assets/data.js', './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
