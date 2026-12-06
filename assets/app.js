@@ -237,10 +237,11 @@
       '<div class="grow"><div class="t truncate" dir="auto">' + esc(f.lesson.title) + '</div><div class="s">' + esc(f.unit.title) + ' · ' + (P.i + 1) + ' من ' + total + '</div></div>' +
       '<div class="pill" style="background:#fff7ed;color:#c2410c">⚡ ' + S.xp + '</div></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      '<div class="step" id="step"></div>' +
+      '<div class="pscroll" id="pscroll"><div class="step" id="step"></div></div>' +
       '<div class="pfoot"><div class="inner"><button class="btn btn-primary" id="nextBtn">' + (isEx(step) ? 'تحقق' : 'التالي') + '</button></div></div></div>';
     var box = document.getElementById('step');
-    window.scrollTo(0, 0);
+    var sc = document.getElementById('pscroll');
+    if (sc) sc.scrollTop = 0;
     P.checked = false;
     P.check = null;
     var isExercise = buildStep(step, box);
