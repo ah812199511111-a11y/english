@@ -55,10 +55,23 @@
     }
     return null;
   }
+  function nextInLevelsFrom(idx) {
+    for (var i = idx; i < C.levels.length; i++) {
+      var l = C.levels[i]; if (!l.ready) continue;
+      var n = nextLessonIn(l); if (n) return n;
+    }
+    return null;
+  }
+  function nextUpFrom(level) {
+    if (!level) return nextLesson();
+    var n = nextLessonIn(level);
+    if (n) return n;
+    return nextInLevelsFrom(C.levels.indexOf(level) + 1);
+  }
   function nextUp() {
     var lv = null;
     if (S.last && S.last.lessonId) { var f = findLesson(S.last.lessonId); lv = f && f.level; }
-    return nextLessonIn(lv) || nextLesson();
+    return nextUpFrom(lv) || nextLesson();
   }
 
   /* ---------------- speech ---------------- */
@@ -399,13 +412,13 @@
     if (S.streak.last !== t) { S.streak.n = (S.streak.last === y ? (S.streak.n || 0) + 1 : 1); S.streak.last = t; }
     S.last = { lessonId: id };
     save();
-    var nl = nextUp();
     var f = P.f;
+    var nl = nextUpFrom(f.level);
     app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🎉</div><div>تمام!</div></div><div class="spacer"></div><div class="pill">🔥 ' + S.streak.n + '</div></div></div>' +
       '<div class="done"><div class="big">🎉</div><h2>خلّصت الدرس</h2><p class="muted">' + esc(lesson.title) + '</p>' +
       '<div class="xp">⚡ +' + xp + ' XP</div>' +
       '<div class="stats3"><div><b>' + score + '%</b><span>دقة الإجابات</span></div><div><b>' + (P.per && exIds.filter(function (i) { return P.per[i]; }).length) + '/' + exIds.length + '</b><span>تمارين</span></div><div><b>' + S.streak.n + '</b><span>يوم متواصل</span></div></div>' +
-      '<div style="margin-top:22px">' + (nl ? '<button class="btn btn-primary" data-act="open-lesson" data-id="' + nl.lesson.id + '">الدرس الجاي: ' + esc(nl.lesson.title) + '</button>' : '<button class="btn btn-primary" data-act="go" data-href="/">الرئيسية</button>') + '</div>' +
+      '<div style="margin-top:22px">' + (nl ? '<button class="btn btn-primary" data-act="open-lesson" data-id="' + nl.lesson.id + '">الدرس الجاي: ' + esc(nl.lesson.title) + '</button>' : '<button class="btn btn-primary" data-act="go" data-href="/learn">خلصت كل دروس ' + esc(f.level.code) + ' ✅</button>') + '</div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/unit/' + f.unit.id + '">رجوع للوحدة</button></div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="open-lesson" data-id="' + id + '">أعد الدرس</button></div></div>';
     navEl.innerHTML = navHTML('/');
