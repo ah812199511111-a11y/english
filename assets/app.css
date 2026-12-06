@@ -276,5 +276,6 @@ table.g td.en{direction:ltr;text-align:right}
 .player{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg)}
 .pbar-wrap{position:static;flex:none}
 .pscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.pscroll .step{padding-bottom:26px}
+.pscroll .step{padding-bottom:26px;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.pscroll .step>*{flex-shrink:0}
 .pfoot{position:static;flex:none;margin-top:0;background:linear-gradient(to top,rgba(242,245,250,.75),var(--bg) 60%);backdrop-filter:none}
