@@ -47,6 +47,19 @@
     }
     return null;
   }
+  function nextLessonIn(level) {
+    if (!level) return null;
+    for (var j = 0; j < (level.units || []).length; j++) {
+      var u = level.units[j];
+      for (var k = 0; k < u.lessons.length; k++) if (!isDone(u.lessons[k].id)) return { lesson: u.lessons[k], unit: u, level: level };
+    }
+    return null;
+  }
+  function nextUp() {
+    var lv = null;
+    if (S.last && S.last.lessonId) { var f = findLesson(S.last.lessonId); lv = f && f.level; }
+    return nextLessonIn(lv) || nextLesson();
+  }
 
   /* ---------------- speech ---------------- */
   var voices = [];
@@ -146,7 +159,7 @@
     }).join('') + '</div>';
   }
   function renderHome() {
-    var nl = nextLesson(), a1 = C.levels[0], st = levelStats(a1);
+    var nl = nextUp(), a1 = C.levels[0], st = levelStats(a1);
     var hero;
     if (nl) {
       hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">كمّل من حيث وقفت</div><div class="t" dir="auto">' + esc(nl.lesson.title) + '</div><div class="d">' + esc(nl.unit.title) + '</div></div>' +
@@ -386,7 +399,7 @@
     if (S.streak.last !== t) { S.streak.n = (S.streak.last === y ? (S.streak.n || 0) + 1 : 1); S.streak.last = t; }
     S.last = { lessonId: id };
     save();
-    var nl = nextLesson();
+    var nl = nextUp();
     var f = P.f;
     app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🎉</div><div>تمام!</div></div><div class="spacer"></div><div class="pill">🔥 ' + S.streak.n + '</div></div></div>' +
       '<div class="done"><div class="big">🎉</div><h2>خلّصت الدرس</h2><p class="muted">' + esc(lesson.title) + '</p>' +
