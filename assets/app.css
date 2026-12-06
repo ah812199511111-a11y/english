@@ -14,7 +14,7 @@ body{
   -webkit-text-size-adjust:100%;
 }
 .en{direction:ltr;unicode-bidi:isolate;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.2px}
-button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit;direction:inherit}
 h1,h2,h3,h4{margin:0;line-height:1.35}
 p{margin:0}
 #app{max-width:560px;margin:0 auto;padding:0 0 24px}
@@ -135,12 +135,13 @@ p{margin:0}
 
 table.g{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
 table.g th{background:#f1f5f9;font-size:12.5px;color:#475569;padding:9px 10px;text-align:right}
-table.g td{padding:9px 10px;border-top:1px solid var(--line)}
+table.g td{padding:9px 10px;border-top:1px solid var(--line);text-align:right}
+table.g td.en{direction:ltr;text-align:right}
 
 /* exercises */
 .qbox{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px}
 .qtext{font-size:16.5px;font-weight:700;margin-bottom:4px}
-.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#f8fafc;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:9px;font-size:15px;font-weight:600;transition:background .15s,border-color .15s}
+.opt{direction:rtl;display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#f8fafc;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:9px;font-size:15px;font-weight:600;transition:background .15s,border-color .15s}
 .opt .k{width:24px;height:24px;border-radius:8px;background:#e2e8f0;color:#475569;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
 .opt.sel{border-color:#4f46e5;background:#eef2ff}
 .opt.correct{border-color:#86efac;background:var(--okbg);color:#14532d}

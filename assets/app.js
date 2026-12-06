@@ -215,7 +215,7 @@
   }
 
   function header(title, sub) {
-    return '<div class="topbar"><div class="topbar-row"><button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="back">›</button><div class="spacer"></div>' +
+    return '<div class="topbar"><div class="topbar-row"><button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="back" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><div class="spacer"></div>' +
       '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
       '<h1 style="margin-top:10px">' + esc(title) + '</h1><p>' + esc(sub || '') + '</p></div>';
   }
@@ -240,6 +240,7 @@
       '<div class="step" id="step"></div>' +
       '<div class="pfoot"><div class="inner"><button class="btn btn-primary" id="nextBtn">' + (isEx(step) ? 'تحقق' : 'التالي') + '</button></div></div></div>';
     var box = document.getElementById('step');
+    window.scrollTo(0, 0);
     P.checked = false;
     P.check = null;
     var isExercise = buildStep(step, box);
