@@ -532,7 +532,7 @@
       u.lessons.forEach(function (le) {
         le.steps.forEach(function (st) {
           if (st.t === 'choice' || st.t === 'listen') pool.push({ q: st.q, options: st.options.slice(), answer: st.answer });
-          else if (st.t === 'type') pool.push({ q: st.q, options: shuffle([st.answers[0]].concat(pickOtherAnswers(st))), answer: 0 });
+          else if (st.t === 'type') { var topts = shuffle([st.answers[0]].concat(pickOtherAnswers(st))); pool.push({ q: st.q, options: topts, answer: topts.indexOf(st.answers[0]) }); }
         });
       });
     });
