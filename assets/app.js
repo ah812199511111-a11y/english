@@ -525,6 +525,7 @@
     { q: 'She has worked here ___ 2021.', options: ['for', 'since', 'ago'], answer: 1 }
   ];
   var T = null;
+  function readyLevel(id) { var l = level(id); return !!(l && l.ready && (l.units || []).length); }
   function levelQuestions(levelId, n) {
     var lv = level(levelId); if (!lv) return [];
     var pool = [];
@@ -564,6 +565,7 @@
     var pct = Math.round(T.ok / T.qs.length * 100);
     if (T.kind === 'placement') {
       var lvId = pct >= 80 ? 'b1' : pct >= 60 ? 'a2' : 'a1';
+      if (!readyLevel(lvId)) lvId = readyLevel('a2') ? 'a2' : 'a1';
       var lvCode = (level(lvId) || { code: 'A1' }).code;
       S.placement = { pct: pct, level: lvId, at: Date.now() }; save();
       app.innerHTML = header('نتيجتك', 'جاوبت ' + T.ok + ' من ' + T.qs.length + ' صح') +
@@ -577,7 +579,7 @@
     var lv = level(T.levelId) || { code: 'A1' };
     var passed = pct >= 70;
     if (passed) { S.certs[T.levelId] = { pct: pct, at: Date.now(), name: (S.certs[T.levelId] || {}).name || '' }; save(); }
-    app.innerHTML = header('نتيجة اختبار ' + esc(lv.code), passed ? 'نجحت 🎉' : 'لسه محتاج مراجعة') +
+    app.innerHTML = header('نتيجة اختبار ' + esc(lv.code), passed ? 'نجحت' : 'لسه محتاج مراجعة') +
       '<div class="done"><div class="big">' + (passed ? '🏅' : '📚') + '</div><h2>' + pct + '%</h2>' +
       '<p class="muted">' + T.ok + ' من ' + T.qs.length + ' صح</p>' +
       (passed ? '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/cert/' + T.levelId + '">استلم شهادتك</button></div>' : '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/level/' + T.levelId + '">ارجع للمستوى</button></div>') +
@@ -616,7 +618,11 @@
       g.fillText(lv.code, W / 2, 730);
       g.font = '34px system-ui, -apple-system, sans-serif';
       g.fillText('النتيجة: ' + (c.pct || 0) + '%', W / 2, 810);
-      g.fillText(new Date(c.at || Date.now()).toLocaleDateString('ar-EG'), W / 2, 880);
+      var cd = new Date(c.at || Date.now());
+      var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      g.direction = 'ltr';
+      g.fillText(cd.getDate() + ' ' + MN[cd.getMonth()] + ' ' + cd.getFullYear(), W / 2, 880);
+      g.direction = 'inherit';
       g.font = '28px system-ui, -apple-system, sans-serif';
       g.fillStyle = 'rgba(255,255,255,.75)';
       g.fillText('إنجليزي من الصفر — خطوة صغيرة كل يوم', W / 2, H - 130);
