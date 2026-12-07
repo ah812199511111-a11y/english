@@ -563,7 +563,13 @@
     { q: 'If it rains, I ___ stay at home.', options: ['will', 'would', 'did'], answer: 0 },
     { q: 'The letter ___ written yesterday.', options: ['is', 'was', 'were'], answer: 1 },
     { q: 'If I ___ you, I would take the job.', options: ['am', 'was', 'were'], answer: 2 },
-    { q: 'She has worked here ___ 2021.', options: ['for', 'since', 'ago'], answer: 1 }
+    { q: 'She has worked here ___ 2021.', options: ['for', 'since', 'ago'], answer: 1 },
+    { q: 'If I ___ more time, I would have finished it.', options: ['had had', 'have had', 'had'], answer: 0 },
+    { q: 'She is said ___ very generous.', options: ['to be', 'be', 'being'], answer: 0 },
+    { q: 'Not only ___ late, but he also forgot the file.', options: ['he was', 'was he', 'he is'], answer: 1 },
+    { q: 'The proposal, ___ was submitted yesterday, needs review.', options: ['which', 'that', 'what'], answer: 0 },
+    { q: 'Had I known earlier, I ___ differently.', options: ['would act', 'would have acted', 'acted'], answer: 1 },
+    { q: 'He denied ___ the document.', options: ['to sign', 'signing', 'sign'], answer: 1 }
   ];
   var T = null;
   function readyLevel(id) { var l = level(id); return !!(l && l.ready && (l.units || []).length); }
@@ -605,8 +611,11 @@
   function finishTest() {
     var pct = Math.round(T.ok / T.qs.length * 100);
     if (T.kind === 'placement') {
-      var lvId = pct >= 80 ? 'b1' : pct >= 60 ? 'a2' : 'a1';
-      if (!readyLevel(lvId)) lvId = readyLevel('a2') ? 'a2' : 'a1';
+      var order = ['c1', 'b2', 'b1', 'a2', 'a1'];
+      var lvId = pct >= 89 ? 'c1' : pct >= 78 ? 'b2' : pct >= 61 ? 'b1' : pct >= 39 ? 'a2' : 'a1';
+      if (!readyLevel(lvId)) {
+        for (var oi = order.indexOf(lvId); oi < order.length; oi++) { if (readyLevel(order[oi])) { lvId = order[oi]; break; } }
+      }
       var lvCode = (level(lvId) || { code: 'A1' }).code;
       S.placement = { pct: pct, level: lvId, at: Date.now() }; save();
       app.innerHTML = header('نتيجتك', 'جاوبت ' + T.ok + ' من ' + T.qs.length + ' صح') +
