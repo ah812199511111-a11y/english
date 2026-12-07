@@ -156,6 +156,7 @@
     else if (parts[0] === 'challenge') renderChallenge();
     else if (parts[0] === 'interests') renderInterests();
     else if (parts[0] === 'interest' && parts[1]) renderInterest(parts[1]);
+    else if (parts[0] === 'podcast') renderPodcast();
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -228,7 +229,8 @@
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">🗓️</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">🎬</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>';
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">🎬</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">🎧</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>';
   }
 
 
@@ -894,6 +896,63 @@
       '<div class="muted" style="font-size:12px;margin-top:10px">دوس ★ تحفظ الكلمة في كلماتي، وهتلاقيها في المراجعة.</div></div>';
   }
 
+  /* ---------------- daily podcast (device speech) ---------------- */
+  var PC = { lines: [], i: -1, playing: false };
+  function podcastScript() {
+    var lvId = currentLevelId();
+    var sts = ST.filter(function (x) { return x.level === lvId; });
+    if (!sts.length) sts = ST.filter(function (x) { return x.level === 'a1'; });
+    var st = sts.length ? sts[dayOfYear() % sts.length] : null;
+    var lv = level(lvId) || { units: [] };
+    var words = [];
+    (lv.units || []).forEach(function (u) { u.lessons.forEach(function (le) { le.steps.forEach(function (x) {
+      if (x.t === 'vocab' && words.length < 8) words.push(x.items[0]);
+    }); }); });
+    var segs = [];
+    if (st) {
+      segs.push({ en: 'Today we listen to a short story: ' + st.title + '.', ar: 'النهاردة هنسمع قصة قصيرة: ' + st.titleAr });
+      st.lines.forEach(function (l) { segs.push({ en: l.en, ar: l.ar }); });
+    }
+    if (words.length) {
+      segs.push({ en: 'Now, some useful words.', ar: 'دلوقتي، شوية كلمات مفيدة.' });
+      words.forEach(function (w) { segs.push({ en: w.en + '. ' + w.ex, ar: w.ar + ' — ' + (w.exAr || '') }); });
+    }
+    segs.push({ en: 'That is all for today. See you tomorrow.', ar: 'ده كل حاجة النهاردة. أشوفك بكرة.' });
+    return segs;
+  }
+  function renderPodcast() {
+    PC.lines = podcastScript();
+    var cur = PC.i;
+    app.innerHTML = header('بودكاست اليوم', 'دقيقتين لثلاثة سماع كل يوم — صوت من موبايلك') +
+      '<div class="section"><div class="card"><div class="row" style="gap:10px">' +
+      '<button class="btn btn-primary grow" data-act="pc-play" data-i="' + (cur >= 0 ? cur : 0) + '">' + (PC.playing ? 'شغال…' : '▶ شغّل') + '</button>' +
+      '<button class="btn btn-ghost grow" data-act="pc-stop">⏹ وقف</button></div>' +
+      '<div class="muted" style="font-size:12px;margin-top:8px">الصوت بيتولد من موبايلك (مش ملف محمّل)، فمحتاج نت في أول مرة بس عشان تحميل الأصوات.</div></div></div>' +
+      '<div class="section">' + PC.lines.map(function (l, i) {
+        var on = i === cur && PC.playing;
+        return '<div class="line" style="border-radius:14px;padding:10px 12px;margin-bottom:8px;' + (on ? 'background:#ecfdf5;border:1px solid #a7f3d0' : 'background:#fff;border:1px solid #eef2f7') + '">' +
+          '<div class="grow"><div class="en2 en" dir="ltr" style="font-weight:600">' + esc(l.en) + '</div>' +
+          '<div class="ar2">' + esc(l.ar) + '</div></div>' +
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">🔊</button></div>';
+      }).join('') + '</div>';
+  }
+  function pcStop() {
+    PC.playing = false; PC.i = -1;
+    try { speechSynthesis.cancel(); } catch (e) { }
+    renderPodcast();
+  }
+  function pcPlay(i) {
+    if (!window.speechSynthesis) { toast('النطق مش مدعوم على المتصفح ده'); return; }
+    if (i >= PC.lines.length) { PC.playing = false; PC.i = -1; renderPodcast(); return; }
+    PC.i = i; PC.playing = true; renderPodcast();
+    var u = new SpeechSynthesisUtterance(String(PC.lines[i].en));
+    u.lang = 'en-US'; u.rate = S.settings.rate || 0.9;
+    var v = pickVoice(); if (v) u.voice = v;
+    u.onend = function () { if (!PC.playing) return; pcPlay(PC.i + 1); };
+    u.onerror = function () { PC.playing = false; renderPodcast(); };
+    try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { PC.playing = false; renderPodcast(); }
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -1097,6 +1156,8 @@
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
       return;
     }
+    if (act === 'pc-play') { pcPlay(Number(t.dataset.i) || 0); return; }
+    if (act === 'pc-stop') { pcStop(); return; }
     if (act === 'plan-done') {
       var stt = planState(), pidx = Number(t.dataset.i);
       stt.done[pidx] = !stt.done[pidx];
