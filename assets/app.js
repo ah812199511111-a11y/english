@@ -214,7 +214,7 @@
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div> +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>' +
       '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>';
   }
 
