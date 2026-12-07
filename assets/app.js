@@ -244,7 +244,7 @@
     if (nl) {
       hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">كمّل من حيث وقفت</div><div class="t" dir="auto">' + esc(nl.lesson.title) + '</div><div class="d">' + esc(nl.unit.title) + '</div></div>' +
         '<div class="ring-w">' + ringSVG(st.pct, 78, 7, '#fff') + '<b>' + st.pct + '%</b></div></div>' +
-        '<button class="cta" data-act="open-lesson" data-id="' + nl.lesson.id + '">نبدأ ▶</button></div>';
+        '<button class="cta" data-act="open-lesson" data-id="' + nl.lesson.id + '">نبدأ ' + ico('play') + '</button></div>';
     } else {
       hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">خلّصت المستوى الأول</div><div class="t">A1 كامل</div><div class="d">راجع كلماتك، والمستوى الجاي جاي</div></div>' +
         '<div class="ring-w">' + ringSVG(100, 78, 7, '#fff') + '<b>100%</b></div></div>' +
@@ -978,7 +978,7 @@
     var cur = PC.i;
     app.innerHTML = header('بودكاست اليوم', 'دقيقتين لثلاثة سماع كل يوم — صوت من موبايلك') +
       '<div class="section"><div class="card"><div class="row" style="gap:10px">' +
-      '<button class="btn btn-primary grow" data-act="pc-play" data-i="' + (cur >= 0 ? cur : 0) + '">' + (PC.playing ? 'شغال…' : '▶ شغّل') + '</button>' +
+      '<button class="btn btn-primary grow" data-act="pc-play" data-i="' + (cur >= 0 ? cur : 0) + '">' + (PC.playing ? 'شغال…' : ico('play') + ' شغّل') + '</button>' +
       '<button class="btn btn-ghost grow" data-act="pc-stop"> وقف</button></div>' +
       '<div class="muted" style="font-size:12px;margin-top:8px">الصوت بيتولد من موبايلك (مش ملف محمّل)، فمحتاج نت في أول مرة بس عشان تحميل الأصوات.</div></div></div>' +
       '<div class="section">' + PC.lines.map(function (l, i) {
