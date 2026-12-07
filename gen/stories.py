@@ -87,6 +87,9 @@ STORIES = [
        dict(q='How did Youssef fix it?', options=['He sent another email', 'He called and offered options', 'He lowered the price to zero'], answer=1)]),
 ]
 
+for _s in STORIES:
+    _s['lines'] = [{'en': _a, 'ar': _b} for (_a, _b) in _s['lines']]
+
 js = "/* graded stories */\nwindow.STORIES = " + json.dumps(STORIES, ensure_ascii=False) + ";\n"
 open('/home/sandbox/english/assets/data-stories.js', 'w').write(js)
 print('stories', len(STORIES), 'lines', sum(len(s['lines']) for s in STORIES), 'qs', sum(len(s['qs']) for s in STORIES))
