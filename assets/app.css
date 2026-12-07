@@ -146,8 +146,8 @@ p{margin:0}
 .dlg .en2{font-size:15.5px;font-weight:600}
 .dlg .ar2{font-size:12.5px;color:var(--muted)}
 
-table.g{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
-table.g th{background:#f1f5f9;font-size:12.5px;color:#475569;padding:9px 10px;text-align:right}
+table.g{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+table.g th{background:var(--field-bg);font-size:12.5px;color:var(--muted);padding:9px 10px;text-align:right}
 table.g td{padding:9px 10px;border-top:1px solid var(--line);text-align:right}
 table.g td.en{direction:ltr;text-align:right}
 
@@ -206,7 +206,7 @@ table.g td.en{direction:ltr;text-align:right}
 .flash-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
 .flash.flipped .flash-in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center}
-.face.front{background:#fff}
+.face.front{background:var(--card);color:var(--ink)}
 .face.back{background:linear-gradient(135deg,#0369a1,#0369a1);color:#fff;transform:rotateY(180deg)}
 .face .big-en{font-size:30px;font-weight:800}
 .face .big-ar{font-size:26px;font-weight:800}
@@ -441,7 +441,8 @@ body{background:var(--bg);color:var(--ink);font-family:'PlexAr','InterX',-apple-
 .type-in:focus{border-color:var(--brand);background:var(--field-bg)}
 .chip,.mchip{background:var(--card);border-color:var(--line);color:var(--ink)}
 .mchip.sel,.opt.sel{border-color:var(--indigo);background:var(--sel-bg)}
-.opt{background:var(--opt-bg);border-color:var(--line);color:var(--ink)}
+.opt{background:var(--opt-bg);border-color:var(--line);color:var(--ink);min-height:54px}
+.opt .en{font-size:16.5px;font-weight:700}
 .opt .k{background:var(--key-bg);color:var(--key-ink)}
 .opt.correct{border-color:var(--okline);background:var(--okbg);color:var(--okink)}
 .opt.correct .k{background:var(--okline);color:var(--okkey)}
