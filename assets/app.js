@@ -2,20 +2,21 @@
   'use strict';
   var C = window.CURRICULUM;
   var ST = window.STORIES || [];
+  var DL = window.DIALOGUES || [];
   var KEY = 'engli.v1';
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {} };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {}, dialogues: {} };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {} };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {}, dialogues: r.dialogues || {} };
       }
     } catch (e) { }
     return defaults();
@@ -148,6 +149,8 @@
     else if (parts[0] === 'mistakes') renderMistakes();
     else if (parts[0] === 'stories') renderStories();
     else if (parts[0] === 'story' && parts[1]) renderStory(parts[1]);
+    else if (parts[0] === 'dialogues') renderDialogues();
+    else if (parts[0] === 'dialogue' && parts[1]) renderDialogue(parts[1]);
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -215,7 +218,8 @@
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>';
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">🗣️</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>';
   }
 
 
@@ -713,6 +717,54 @@
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/stories" style="width:100%">كل القصص</button></div></div>';
   }
 
+  /* ---------------- situation dialogues ---------------- */
+  var DP = { id: '', a: {} };
+  function renderDialogues() {
+    var order = ['a2', 'b1', 'b2'];
+    app.innerHTML = header('محادثات مواقف', 'حوارات قصيرة من الحياة اليومية — اسمع، اقرأ، وجرّب بنفسك') +
+      '<div class="section">' + order.map(function (lv) {
+        var list = DL.filter(function (d) { return d.level === lv; });
+        if (!list.length) return '';
+        var lvl = level(lv) || { code: lv.toUpperCase() };
+        return '<div class="section-head" style="margin-top:16px"><h2>' + esc(lvl.code) + '</h2><span class="muted">' + list.length + ' محادثات</span></div>' +
+          list.map(function (d) {
+            var done = S.dialogues[d.id];
+            return '<button class="card" style="width:100%;text-align:right;margin-bottom:10px" data-act="go" data-href="/dialogue/' + d.id + '">' +
+              '<div class="row" style="gap:12px;align-items:center"><div style="font-size:26px">' + d.cover + '</div>' +
+              '<div class="grow"><div style="font-weight:700;font-size:14.5px" dir="auto">' + esc(d.title) + '</div>' +
+              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(d.titleAr) + ' · ' + d.min + ' دقايق' + (done ? ' · ✅ خلصتها' : '') + '</div></div>' +
+              '<div class="chev">\u2039</div></div></button>';
+          }).join('');
+      }).join('') + '</div>';
+  }
+  function findDialogue(id) { for (var i = 0; i < DL.length; i++) if (DL[i].id === id) return DL[i]; return null; }
+  function renderDialogue(id) {
+    var d = findDialogue(id); if (!d) return go('/dialogues');
+    DP = { id: id, a: {} };
+    var done = S.dialogues[id];
+    app.innerHTML = header(d.title, d.titleAr + ' · ' + d.min + ' دقايق · مستوى ' + String(d.level).toUpperCase()) +
+      '<div class="section"><div class="muted" style="font-size:13px;margin-bottom:10px">' + esc(d.intro) + '</div>' +
+      '<button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(d.lines.map(function (l) { return l[1]; }).join('|')) + '">🔊 اسمع الحوار كامل</button>' +
+      '<div class="dlg" style="margin-top:14px">' + d.lines.map(function (l) {
+        return '<div class="line"><div class="who">' + esc(l[0]) + '</div><div class="grow"><div class="en2 en" dir="ltr">' + esc(l[1]) + '</div><div class="ar2">' + esc(l[2]) + '</div></div>' +
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l[1]) + '">🔊</button></div>';
+      }).join('') + '</div></div>' +
+      '<div class="section"><div class="section-head"><h2>جمل تفيدك</h2><span class="muted">' + d.phrases.length + '</span></div>' +
+      d.phrases.map(function (ph) {
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">🔊</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
+      }).join('') + '</div>' +
+      '<div class="section"><div class="section-head"><h2>اختبر فهمك</h2><span class="muted">' + d.qs.length + ' أسئلة</span></div>' +
+      d.qs.map(function (q, qi) {
+        return '<div class="qbox" style="margin-bottom:12px"><div class="qtext en" dir="ltr">' + esc(q.q) + '</div>' +
+          q.options.map(function (o, oi) {
+            return '<button class="opt" data-act="dlg-pick" data-qi="' + qi + '" data-i="' + oi + '"><span class="k">' + String.fromCharCode(65 + oi) + '</span><span class="en">' + esc(o) + '</span></button>';
+          }).join('') + '</div>';
+      }).join('') +
+      '<button class="btn btn-primary" data-act="dlg-check" style="width:100%">تحقق من إجاباتي</button>' +
+      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت المحادثة دي قبل كده ✅</div>' : '') +
+      '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/dialogues" style="width:100%">كل المحادثات</button></div></div>';
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -914,6 +966,31 @@
       var cv = document.getElementById('certC'); if (!cv) return;
       var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + currentCertLevel() + '.png';
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
+      return;
+    }
+    if (act === 'dlg-pick') {
+      var dqb = t.closest('.qbox'); if (!dqb) return;
+      dqb.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('sel'); });
+      t.classList.add('sel'); DP.a[t.dataset.qi] = Number(t.dataset.i); return;
+    }
+    if (act === 'dlg-check') {
+      var dd = findDialogue(DP.id); if (!dd) return;
+      if (Object.keys(DP.a).length < dd.qs.length) { toast('جاوب كل الأسئلة الأول 🙂'); return; }
+      var dright = 0;
+      dd.qs.forEach(function (q, qi) {
+        var chosen = DP.a[qi], box = document.querySelectorAll('.qbox')[qi];
+        if (!box) return;
+        box.querySelectorAll('.opt').forEach(function (b) {
+          b.disabled = true;
+          var i = Number(b.dataset.i);
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('wrong');
+        });
+        if (chosen === q.answer) dright++;
+      });
+      var dall = dright === dd.qs.length;
+      if (dall && !S.dialogues[DP.id]) { S.dialogues[DP.id] = { done: true, at: Date.now() }; S.xp += 15; save(); }
+      toast(dright + ' من ' + dd.qs.length + ' صح' + (dall ? ' 🎉 +15 XP' : ''));
       return;
     }
     if (act === 'story-pick') {
