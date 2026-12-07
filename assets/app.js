@@ -157,6 +157,8 @@
     else if (parts[0] === 'interests') renderInterests();
     else if (parts[0] === 'interest' && parts[1]) renderInterest(parts[1]);
     else if (parts[0] === 'podcast') renderPodcast();
+    else if (parts[0] === 'mywords') renderMyWords();
+    else if (parts[0] === 'compare') renderCompare(parts[1] || '');
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -230,7 +232,10 @@
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">🗓️</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>' +
       '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">🎬</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">🎧</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>';
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">🎧</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>' +
+      '<div class="section"><div class="row" style="gap:10px">' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mywords"><div style="font-size:22px">📝</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي أنا</div><div class="muted" style="font-size:11px;margin-top:2px">ضيف أي كلمة</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/compare"><div style="font-size:22px">🤝</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي صاحبك</div><div class="muted" style="font-size:11px;margin-top:2px">لينك للمقارنة</div></button></div></div>';
   }
 
 
@@ -953,6 +958,54 @@
     try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { PC.playing = false; renderPodcast(); }
   }
 
+  /* ---------------- my own words + friend challenge ---------------- */
+  function renderMyWords() {
+    app.innerHTML = header('كلماتي أنا', 'أي كلمة تقابلك في شغلك — ضيفها هنا وهتدخل المراجعة') +
+      '<div class="section"><input id="mwEn" class="dict-q" placeholder="الكلمة بالإنجليزي" dir="ltr" style="margin-bottom:10px">' +
+      '<input id="mwAr" class="dict-q" placeholder="معناها بالعربي" style="margin-bottom:10px">' +
+      '<button class="btn btn-primary" style="width:100%" data-act="mw-add">أضف الكلمة</button></div>' +
+      '<div class="section"><div class="section-head"><h2>كلماتي (' + S.words.length + ')</h2><a href="#/review">راجعها</a></div>' +
+      (S.words.length ? S.words.map(function (w, i) {
+        return '<div class="mrow"><div class="grow"><div class="en" style="font-weight:600">' + esc(w.en) + '</div>' +
+          '<div class="muted" style="font-size:12.5px">' + esc(w.ar || '') + '</div></div>' +
+          '<button class="speak" data-act="say" data-text="' + esc(w.en) + '">🔊</button>' +
+          '<button class="speak" data-act="mw-del" data-i="' + i + '">🗑️</button></div>';
+      }).join('') : '<div class="empty"><div class="i">📝</div><h3>لسه مفيش كلمات</h3><p style="margin-top:6px">ضيف أول كلمة من فوق.</p></div>') + '</div>';
+  }
+  function cmpEncode(o) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } }
+  function cmpDecode(p) { try { var q = String(p).replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(q)))); } catch (e) { return null; } }
+  function myStats() {
+    var doneLessons = 0;
+    Object.keys(S.lessons || {}).forEach(function (k) { if (S.lessons[k] && S.lessons[k].done) doneLessons++; });
+    var name = '';
+    Object.keys(S.certs || {}).forEach(function (k) { if (S.certs[k] && S.certs[k].name) name = S.certs[k].name; });
+    return { n: name, x: S.xp || 0, s: S.streak.n || 0, d: doneLessons, w: (S.words || []).length };
+  }
+  function compareLink() { return location.origin + location.pathname + '#/compare/' + cmpEncode(myStats()); }
+  function renderCompare(payload) {
+    var me = myStats(), other = payload ? cmpDecode(payload) : null;
+    var rows = other ? [
+      ['النقط (XP)', other.x, me.x],
+      ['أيام متواصلة', other.s, me.s],
+      ['دروس خلصتها', other.d, me.d],
+      ['كلمات محفوظة', other.w || 0, me.w]
+    ] : null;
+    app.innerHTML = header('تحدي صاحبك', 'ابعت اللينك لصاحبك — كل واحد يشوف التاني من غير حساب') +
+      (other ? '<div class="section"><div class="card"><div style="font-weight:700;font-size:14px">' + esc(other.n || 'صاحبك') + ' ضدك</div>' +
+        '<div class="muted" style="font-size:12px;margin-top:2px">النتايج اللي في اللينك — بتتحدث لما يبعتلك لينك جديد</div></div>' +
+        '<div class="section-head" style="margin-top:14px"><h2>المقارنة</h2></div>' +
+        rows.map(function (r) {
+          var him = Number(r[1]) || 0, mine = Number(r[2]) || 0;
+          var win = mine > him ? 'أنا كسبت' : (mine < him ? 'هو كسب' : 'تعادل');
+          return '<div class="mrow"><div class="grow"><div style="font-weight:600;font-size:13.5px">' + esc(r[0]) + '</div>' +
+            '<div class="muted" style="font-size:12.5px">هو ' + him + ' · أنا ' + mine + ' · ' + win + '</div></div></div>';
+        }).join('') + '</div>' : '') +
+      '<div class="section"><div class="card"><div style="font-weight:700;font-size:14px">رقمي أنا</div>' +
+      '<div class="muted" style="font-size:12.5px;margin-top:4px">' + me.x + ' نقطة · ' + me.s + ' يوم متواصل · ' + me.d + ' درس · ' + me.w + ' كلمة</div></div>' +
+      '<button class="btn btn-primary" style="width:100%;margin-top:12px" data-act="cmp-share">انسخ لينك التحدي</button>' +
+      '<div class="muted" style="font-size:12px;margin-top:10px">اللينك فيه أرقامك بس، مفيش اسم ولا إيميل ولا أي حاجة تانية. لو مش عايز تشاركها، متبعتوش.</div></div>';
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -1154,6 +1207,26 @@
       var cv = document.getElementById('certC'); if (!cv) return;
       var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + currentCertLevel() + '.png';
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
+      return;
+    }
+    if (act === 'mw-add') {
+      var en = (document.getElementById('mwEn') || {}).value || '';
+      var ar = (document.getElementById('mwAr') || {}).value || '';
+      en = en.trim(); ar = ar.trim();
+      if (!en) { toast('اكتب الكلمة الأول'); return; }
+      if (S.words.some(function (w) { return w.en.toLowerCase() === en.toLowerCase(); })) { toast('الكلمة موجودة عندك'); return; }
+      S.words.push({ en: en, ar: ar, ex: '', at: Date.now(), box: 0, due: Date.now() });
+      save(); toast('اتضافت ✅'); renderMyWords(); return;
+    }
+    if (act === 'mw-del') {
+      S.words.splice(Number(t.dataset.i), 1); save(); renderMyWords(); return;
+    }
+    if (act === 'cmp-share') {
+      var link = compareLink();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); toast('اتنسخ اللينك ✅ ابعته لصاحبك'); }
+        else { window.prompt('انسخ اللينك ده وابعته:', link); }
+      } catch (e) { window.prompt('انسخ اللينك ده وابعته:', link); }
       return;
     }
     if (act === 'pc-play') { pcPlay(Number(t.dataset.i) || 0); return; }
