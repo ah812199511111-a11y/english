@@ -9,14 +9,14 @@
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {}, dialogues: {} };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {}, dialogues: {}, plan: {}, challenge: {} };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {}, dialogues: r.dialogues || {} };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {}, dialogues: r.dialogues || {}, plan: r.plan || {}, challenge: r.challenge || {} };
       }
     } catch (e) { }
     return defaults();
@@ -151,6 +151,8 @@
     else if (parts[0] === 'story' && parts[1]) renderStory(parts[1]);
     else if (parts[0] === 'dialogues') renderDialogues();
     else if (parts[0] === 'dialogue' && parts[1]) renderDialogue(parts[1]);
+    else if (parts[0] === 'plan') renderPlan();
+    else if (parts[0] === 'challenge') renderChallenge();
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -219,7 +221,10 @@
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>' +
       '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">🗣️</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>';
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">🗣️</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>' +
+      '<div class="section"><div class="row" style="gap:10px">' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">🗓️</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>';
   }
 
 
@@ -765,6 +770,96 @@
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/dialogues" style="width:100%">كل المحادثات</button></div></div>';
   }
 
+  /* ---------------- daily plan + daily challenge ---------------- */
+  function currentLevelId() {
+    var ready = C.levels.filter(function (l) { return l.ready && (l.units || []).length; });
+    if (S.last && S.last.lessonId) { var f = findLesson(S.last.lessonId); if (f && f.level && f.level.ready) return f.level.id; }
+    for (var i = 0; i < ready.length; i++) if (nextLessonIn(ready[i])) return ready[i].id;
+    return ready.length ? ready[0].id : 'a1';
+  }
+  function dayOfYear() { var n = new Date(); return Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 86400000); }
+  function planState() { var k = todayStr(); if (!S.plan[k]) S.plan[k] = { done: {} }; return S.plan[k]; }
+  function planItems() {
+    var lvId = currentLevelId(), lv = level(lvId) || { code: 'A1' };
+    var next = nextLessonIn(lv) || nextLesson();
+    var sts = ST.filter(function (x) { return x.level === lvId; });
+    var dgs = DL.filter(function (x) { return x.level === lvId; });
+    if (!dgs.length) dgs = DL.filter(function (x) { return x.level === 'a2'; });
+    var doy = dayOfYear();
+    var st = sts.length ? sts[doy % sts.length] : null;
+    var dg = dgs.length ? dgs[doy % dgs.length] : null;
+    var items = [];
+    items.push({ min: 5, icon: '🗂️', title: 'راجع كلماتك', sub: dueWords().length + ' كلمة مستنية المراجعة', href: '/review' });
+    if (next) items.push({ min: 8, icon: '📘', title: 'درس جديد', sub: next.lesson.title, lessonId: next.lesson.id });
+    if (doy % 2 === 0 && st) items.push({ min: 4, icon: '📖', title: 'قصة قصيرة', sub: st.title, href: '/story/' + st.id });
+    else if (dg) items.push({ min: 4, icon: '🗣️', title: 'محادثة موقف', sub: dg.title, href: '/dialogue/' + dg.id });
+    items.push({ min: 3, icon: '⚡', title: 'تحدي اليوم', sub: '5 أسئلة سريعة', href: '/challenge' });
+    return items;
+  }
+  function renderPlan() {
+    var items = planItems(), st = planState();
+    var doneCount = items.filter(function (_, i) { return st.done[i]; }).length;
+    var total = items.reduce(function (a, b) { return a + b.min; }, 0);
+    var pct = Math.round(doneCount / items.length * 100);
+    app.innerHTML = header('خطة الـ20 دقيقة', 'أربع خطوات صغيرة كل يوم — مش محتاج أكتر') +
+      '<div class="section"><div class="card"><div class="row" style="align-items:center"><div class="grow"><div style="font-weight:700;font-size:14px">النهاردة: ' + doneCount + ' من ' + items.length + '</div>' +
+      '<div class="muted" style="font-size:12px;margin-top:2px">حوالي ' + total + ' دقيقة</div></div><div class="ring-w">' + ringSVG(pct, 58, 6, '#0f766e') + '<b>' + pct + '%</b></div></div>' +
+      '<div class="bar" style="margin-top:10px"><i style="width:' + pct + '%"></i></div></div></div>' +
+      '<div class="section">' + items.map(function (it, i) {
+        var done = !!st.done[i];
+        return '<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">' +
+          '<div style="font-size:22px">' + it.icon + '</div>' +
+          '<div class="grow"><div style="font-weight:700;font-size:14px">' + esc(it.title) + '</div>' +
+          '<div class="muted" style="font-size:12px;margin-top:2px" dir="auto">' + esc(it.sub) + ' · ' + it.min + ' دقايق</div></div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px">' +
+          '<button class="btn btn-primary" style="padding:8px 12px;font-size:12.5px" data-act="' + (it.lessonId ? 'plan-open-lesson' : 'go') + '"' +
+          (it.lessonId ? ' data-id="' + it.lessonId + '"' : ' data-href="' + it.href + '"') + '>ابدأ</button>' +
+          '<button class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px" data-act="plan-done" data-i="' + i + '">' + (done ? '✅ تم' : 'علّم كتم') + '</button></div>' +
+          '</div></div>';
+      }).join('') +
+      '<div class="muted" style="font-size:12px;margin-top:6px">دوس على "تم" بعد ما تخلص الخطوة، وهتلاقي الخطة اتحدثت بكرة الصبح.</div></div>';
+  }
+  var CH = { qs: [], a: {} };
+  function buildChallenge() {
+    var lv = level(currentLevelId()); if (!lv) return [];
+    var pool = [];
+    lv.units.forEach(function (u) { u.lessons.forEach(function (le) { le.steps.forEach(function (st) {
+      if (st.t !== 'vocab') return;
+      st.items.forEach(function (it) {
+        var others = shuffle(st.items.filter(function (x) { return x.en !== it.en; })).slice(0, 3).map(function (x) { return x.ar; });
+        if (others.length < 3) return;
+        var opts = shuffle([it.ar].concat(others));
+        pool.push({ q: it.en, options: opts, answer: opts.indexOf(it.ar) });
+      });
+    }); }); });
+    return shuffle(pool).slice(0, 5);
+  }
+  function challengeDoneToday() { return !!(S.challenge[todayStr()] && S.challenge[todayStr()].at); }
+  function challengeStreak() {
+    var n = 0, d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var k = todayStr(d);
+      if (S.challenge[k] && S.challenge[k].at) { n++; d = new Date(d.getTime() - 86400000); } else break;
+    }
+    return n;
+  }
+  function renderChallenge() {
+    CH = { qs: buildChallenge(), a: {} };
+    var today = S.challenge[todayStr()];
+    app.innerHTML = header('تحدي اليوم', 'خمس كلمات في دقيقة — يثبت اللي اتعلمته') +
+      '<div class="section"><div class="card"><div class="row" style="align-items:center"><div class="grow"><div style="font-weight:700;font-size:14px">🔥 ' + challengeStreak() + ' يوم متواصل</div>' +
+      '<div class="muted" style="font-size:12px;margin-top:2px">' + (challengeDoneToday() ? 'خلصت تحدي النهاردة ✅' : 'لسه مخلصتش تحدي النهاردة') + '</div></div>' +
+      (today ? '<div class="pill" style="background:#ecfdf5;color:#047857">' + (today.score || 0) + '/5</div>' : '') + '</div></div></div>' +
+      '<div class="section">' + CH.qs.map(function (q, qi) {
+        return '<div class="qbox" style="margin-bottom:12px"><div class="qtext en" dir="ltr">' + esc(q.q) + '</div><div class="muted" style="margin-bottom:6px">إيه معناها؟</div>' +
+          q.options.map(function (o, oi) {
+            return '<button class="opt" data-act="ch-pick" data-qi="' + qi + '" data-i="' + oi + '"><span class="k">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(o) + '</span></button>';
+          }).join('') + '</div>';
+      }).join('') +
+      '<button class="btn btn-primary" style="width:100%" data-act="ch-check">تحقق من إجاباتي</button>' +
+      '<div style="margin-top:10px"><button class="btn btn-ghost" style="width:100%" data-act="go" data-href="/plan">خطة الـ20 دقيقة</button></div></div>';
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -966,6 +1061,45 @@
       var cv = document.getElementById('certC'); if (!cv) return;
       var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + currentCertLevel() + '.png';
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
+      return;
+    }
+    if (act === 'plan-done') {
+      var stt = planState(), pidx = Number(t.dataset.i);
+      stt.done[pidx] = !stt.done[pidx];
+      var pitems = planItems();
+      var pall = pitems.every(function (_, i) { return stt.done[i]; });
+      var firstAll = pall && !stt.awarded;
+      if (firstAll) { stt.awarded = true; S.xp += 20; }
+      save(); renderPlan();
+      toast(firstAll ? 'خطة النهاردة خلصت 🎉 +20 XP' : 'اتعلمت ✅');
+      return;
+    }
+    if (act === 'plan-open-lesson') { go('/lesson/' + t.dataset.id); return; }
+    if (act === 'ch-pick') {
+      var cb = t.closest('.qbox'); if (!cb) return;
+      cb.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('sel'); });
+      t.classList.add('sel'); CH.a[t.dataset.qi] = Number(t.dataset.i); return;
+    }
+    if (act === 'ch-check') {
+      if (!CH.qs.length) return;
+      if (Object.keys(CH.a).length < CH.qs.length) { toast('جاوب الخمسة الأول 🙂'); return; }
+      var cright = 0;
+      CH.qs.forEach(function (q, qi) {
+        var chosen = CH.a[qi], box = document.querySelectorAll('.qbox')[qi];
+        if (!box) return;
+        box.querySelectorAll('.opt').forEach(function (b) {
+          b.disabled = true;
+          var i = Number(b.dataset.i);
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('wrong');
+        });
+        if (chosen === q.answer) cright++;
+      });
+      var k = todayStr(), first = !challengeDoneToday();
+      S.challenge[k] = { score: Math.max(cright, (S.challenge[k] && S.challenge[k].score) || 0), at: Date.now() };
+      if (first) S.xp += 10;
+      save();
+      toast(cright + ' من 5 صح' + (first ? ' 🎉 +10 XP' : ''));
       return;
     }
     if (act === 'dlg-pick') {
