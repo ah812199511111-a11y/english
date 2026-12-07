@@ -77,6 +77,32 @@ D = [
    phrases=[('Do you have the receipt?', 'معاك الفاتورة؟'), ('change it for a bigger size', 'أبدله بمقاس أكبر'), ('get a refund', 'أسترد الفلوس')],
    qs=[dict(q='Why does he want to change the shirt?', options=['It is too small', 'It is damaged', 'The colour is wrong'], answer=0),
        dict(q='How long does he have for a refund?', options=['Seven days', 'Fourteen days', 'One month'], answer=1)]),
+
+ dict(id='dg-client', level='b2', cover='🎞️', title='A Difficult Client Call', titleAr='مكالمة عميل صعبة', min=3,
+   intro='عميل عايز تغييرات كتير بعد التسليم',
+   lines=[('Client', 'We need a few changes before we publish.', 'محتاجين شوية تغييرات قبل النشر.'),
+          ('You', 'Of course. Could you list them in one message?', 'أكيد. ممكن تكتبهم في رسالة واحدة؟'),
+          ('Client', 'Three changes: the logo, the music, and the ending.', 'تلات تغييرات: اللوجو، المزيكا، والنهاية.'),
+          ('You', 'Two are included in the price. The third is new work.', 'اتنين داخلين في السعر. التالت شغل جديد.'),
+          ('Client', 'Can you do it by tomorrow?', 'تقدر تعملها بكرة؟'),
+          ('You', 'Not honestly. Wednesday is realistic, and I would rather be clear now.', 'مش بصدق. الأربع يوم واقعي، وأنا أفضل أكون واضح دلوقتي.'),
+          ('Client', 'Fair enough. Send the estimate today.', 'كلام عادل. ابعت التقدير النهاردة.')],
+   phrases=[('included in the price','داخل في السعر'), ('I would rather be clear now','أفضل أكون واضح دلوقتي'), ('send the estimate','ابعت التقدير')],
+   qs=[dict(q='What does the editor refuse to promise?', options=['The changes', 'Delivery by tomorrow', 'The estimate'], answer=1),
+       dict(q='How many changes are included in the price?', options=['One', 'Two', 'Three'], answer=1)]),
+
+ dict(id='dg-contract', level='c1', cover='📄', title='Negotiating a Contract', titleAr='تفاوض على عقد', min=4,
+   intro='تفاوض رسمي على شروط العقد',
+   lines=[('You', 'Thank you for the draft. I have two concerns regarding the payment terms.', 'شكراً على المسودة. عندي ملاحظتين بخصوص شروط الدفع.'),
+          ('Client', 'Go ahead.', 'اتفضل.'),
+          ('You', 'Payment within sixty days is longer than we agreed, and the revision clause is open-ended.', 'الدفع في ستين يوم أطول من اللي اتفقنا عليه، وبند المراجعات مفتوح.'),
+          ('Client', 'We can shorten payment to thirty days, but not the revisions.', 'نقدر نقلل الدفع لتلاتين يوم، بس مش المراجعات.'),
+          ('You', 'Then I would propose two rounds of revisions, and an hourly rate beyond that.', 'يبقى أقترح دورتين مراجعة، وبعدها سعر بالساعة.'),
+          ('Client', 'That seems reasonable. Could you send the wording?', 'ده يبان معقول. تقدر تبعت الصياغة؟'),
+          ('You', 'I will send it today, and I would appreciate a reply before Friday.', 'هبعت النهاردة، وأكون ممتن لو الرد قبل الجمعة.')],
+   phrases=[('regarding the payment terms','بخصوص شروط الدفع'), ('open-ended','مفتوح بلا حد'), ('I would propose','أنا أقترح')],
+   qs=[dict(q='What is agreed to change?', options=['Payment to thirty days', 'Unlimited revisions', 'The whole contract'], answer=0),
+       dict(q='What does the speaker propose for extra revisions?', options=['Free work', 'An hourly rate', 'Cancelling the deal'], answer=1)]),
 ]
 
 js = "/* situation dialogues */\nwindow.DIALOGUES = " + json.dumps(D, ensure_ascii=False) + ";\n"
