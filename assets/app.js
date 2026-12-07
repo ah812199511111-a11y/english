@@ -1,20 +1,21 @@
 (function () {
   'use strict';
   var C = window.CURRICULUM;
+  var ST = window.STORIES || [];
   var KEY = 'engli.v1';
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {} };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {} };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {} };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {} };
       }
     } catch (e) { }
     return defaults();
@@ -145,6 +146,8 @@
     else if (parts[0] === 'test' && parts[1] === 'level' && parts[2]) startTest('level', parts[2]);
     else if (parts[0] === 'cert' && parts[1]) renderCert(parts[1]);
     else if (parts[0] === 'mistakes') renderMistakes();
+    else if (parts[0] === 'stories') renderStories();
+    else if (parts[0] === 'story' && parts[1]) renderStory(parts[1]);
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -211,7 +214,8 @@
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>';
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div> +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>';
   }
 
 
@@ -665,6 +669,50 @@
     if (S.mistakes.length > 60) S.mistakes.length = 60;
     save();
   }
+  /* ---------------- graded stories ---------------- */
+  var SP = { id: '', a: {} };
+  function renderStories() {
+    var order = ['a1', 'a2', 'b1', 'b2', 'c1'];
+    app.innerHTML = header('قصص قصيرة', 'اقرأ قصة على مستواك، دوس على أي كلمة تترجمها، واختبر فهمك') +
+      '<div class="section">' + order.map(function (lv) {
+        var list = ST.filter(function (s) { return s.level === lv; });
+        if (!list.length) return '';
+        var lvl = level(lv) || { code: lv.toUpperCase() };
+        return '<div class="section-head" style="margin-top:16px"><h2>' + esc(lvl.code) + '</h2><span class="muted">' + list.length + ' قصص</span></div>' +
+          list.map(function (s) {
+            var done = S.stories[s.id];
+            return '<button class="card" style="width:100%;text-align:right;margin-bottom:10px" data-act="go" data-href="/story/' + s.id + '">' +
+              '<div class="row" style="gap:12px;align-items:center"><div style="font-size:26px">' + s.cover + '</div>' +
+              '<div class="grow"><div style="font-weight:700;font-size:14.5px" dir="auto">' + esc(s.title) + '</div>' +
+              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(s.titleAr) + ' · ' + s.min + ' دقايق' + (done ? ' · ✅ خلصتها' : '') + '</div></div>' +
+              '<div class="chev">\u2039</div></div></button>';
+          }).join('');
+      }).join('') + '</div>';
+  }
+  function findStory(id) { for (var i = 0; i < ST.length; i++) if (ST[i].id === id) return ST[i]; return null; }
+  function renderStory(id) {
+    var s = findStory(id); if (!s) return go('/stories');
+    SP = { id: id, a: {} };
+    var done = S.stories[id];
+    app.innerHTML = header(s.title, s.titleAr + ' · ' + s.min + ' دقايق · مستوى ' + String(s.level).toUpperCase()) +
+      '<div class="section"><button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(s.lines.map(function (l) { return l.en; }).join('|')) + '">🔊 اسمع القصة كاملة</button>' +
+      '<div class="dlg" style="margin-top:14px">' + s.lines.map(function (l) {
+        return '<div class="line"><div class="grow"><div class="en2 en" dir="ltr">' + esc(l.en) + '</div><div class="ar2">' + esc(l.ar) + '</div></div>' +
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">🔊</button></div>';
+      }).join('') + '</div>' +
+      '<div class="muted" style="margin-top:10px;font-size:12.5px">دوس على أي كلمة إنجليزي وهتطلعلك معناها في نفس المكان</div></div>' +
+      '<div class="section"><div class="section-head"><h2>اختبر فهمك</h2><span class="muted">' + s.qs.length + ' أسئلة</span></div>' +
+      s.qs.map(function (q, qi) {
+        return '<div class="qbox" style="margin-bottom:12px"><div class="qtext en" dir="ltr">' + esc(q.q) + '</div>' +
+          q.options.map(function (o, oi) {
+            return '<button class="opt" data-act="story-pick" data-qi="' + qi + '" data-i="' + oi + '"><span class="k">' + String.fromCharCode(65 + oi) + '</span><span class="en">' + esc(o) + '</span></button>';
+          }).join('') + '</div>';
+      }).join('') +
+      '<button class="btn btn-primary" data-act="story-check" style="width:100%">تحقق من إجاباتي</button>' +
+      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت القصة دي قبل كده ✅</div>' : '') +
+      '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/stories" style="width:100%">كل القصص</button></div></div>';
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -866,6 +914,33 @@
       var cv = document.getElementById('certC'); if (!cv) return;
       var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + currentCertLevel() + '.png';
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
+      return;
+    }
+    if (act === 'story-pick') {
+      var qb = t.closest('.qbox'); if (!qb) return;
+      qb.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('sel'); });
+      t.classList.add('sel'); SP.a[t.dataset.qi] = Number(t.dataset.i); return;
+    }
+    if (act === 'story-check') {
+      var s = findStory(SP.id); if (!s) return;
+      var asked = Object.keys(SP.a);
+      if (asked.length < s.qs.length) { toast('جاوب كل الأسئلة الأول 🙂'); return; }
+      var right = 0;
+      s.qs.forEach(function (q, qi) {
+        var chosen = SP.a[qi];
+        var boxes = document.querySelectorAll('.qbox');
+        var box = boxes[qi]; if (!box) return;
+        box.querySelectorAll('.opt').forEach(function (b) {
+          b.disabled = true;
+          var i = Number(b.dataset.i);
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === chosen) b.classList.add('wrong');
+        });
+        if (chosen === q.answer) right++;
+      });
+      var all = right === s.qs.length;
+      if (all && !S.stories[SP.id]) { S.stories[SP.id] = { done: true, at: Date.now() }; S.xp += 15; save(); }
+      toast(right + ' من ' + s.qs.length + ' صح' + (all ? ' 🎉 +15 XP' : ''));
       return;
     }
     if (act === 'dict-close') { closeDict(); return; }
