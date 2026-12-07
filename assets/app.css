@@ -458,3 +458,21 @@ select#voiceSel{background:var(--card);color:var(--ink);border-color:var(--line)
 
 /* welcome / splash greeting */
 .sheet-wrap .welcome-en{font-size:19px;font-weight:800;letter-spacing:.2px;margin-top:10px;line-height:1.45;color:#fff;opacity:1;text-align:center;direction:ltr;unicode-bidi:isolate}
+
+/* light-theme splash */
+html[data-theme="light"] .sheet-wrap{background:linear-gradient(160deg,#eef4fb,#dbe8f6);color:#0e1a2e}
+html[data-theme="light"] .sheet-wrap .logo{background:rgba(3,105,161,.10)}
+html[data-theme="light"] .sheet-wrap h1,html[data-theme="light"] .sheet-wrap .welcome-en{color:#0e1a2e}
+html[data-theme="light"] .sheet-wrap p{color:#31445e;opacity:1}
+html[data-theme="light"] .sheet-wrap li{background:#fff;box-shadow:0 4px 14px rgba(14,26,46,.07);color:#0e1a2e}
+html[data-theme="light"] .sheet-wrap .btn{background:#0369a1;color:#fff}
+/* content font size */
+html[data-fs="s"] .rich,html[data-fs="s"] .dlg .en2,html[data-fs="s"] .vocab .w{font-size:14px}
+html[data-fs="s"] .opt{font-size:14px}
+html[data-fs="l"] .rich,html[data-fs="l"] .dlg .en2,html[data-fs="l"] .vocab .w{font-size:18px}
+html[data-fs="l"] .opt,html[data-fs="l"] .qtext{font-size:17px}
+/* settings rows */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.set-row:last-child{border:0}
+.set-row .lb{font-size:13.5px;font-weight:600}
+.set-row .hint{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}

@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '38';
+  var APPV = '39';
   var THEME_KEY = 'engli.theme';
   function themePref() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
   function currentTheme() {
@@ -21,20 +21,23 @@
     return th;
   }
   function setThemePref(v) { try { localStorage.setItem(THEME_KEY, v); } catch (e) { } applyTheme(); }
+  function applyFontScale() {
+    try { document.documentElement.setAttribute('data-fs', S.settings.fs || 'm'); } catch (e) { }
+  }
   function themeIcon() { return currentTheme() === 'dark' ? '\u2600\ufe0f' : '\u{1F319}'; }
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {}, stories: {}, dialogues: {}, plan: {}, challenge: {} };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '', sound: true, fs: 'm' }, last: null, mistakes: [], placement: null, certs: {}, stories: {}, dialogues: {}, plan: {}, challenge: {} };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {}, dialogues: r.dialogues || {}, plan: r.plan || {}, challenge: r.challenge || {} };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), name: r.name || '', last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {}, stories: r.stories || {}, dialogues: r.dialogues || {}, plan: r.plan || {}, challenge: r.challenge || {} };
       }
     } catch (e) { }
     return defaults();
@@ -120,6 +123,7 @@
     return voices.find(function (v) { return /en[-_]US/i.test(v.lang); }) || voices[0] || null;
   }
   function speak(text, btn) {
+    if (S.settings.sound === false) return;
     if (!window.speechSynthesis) { toast('النطق مش مدعوم على المتصفح ده'); return; }
     try {
       speechSynthesis.cancel();
@@ -236,6 +240,7 @@
     app.innerHTML =
       '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
       '<button class="icon-btn" data-act="theme-toggle" aria-label="الوضع الليلي أو النهاري">' + themeIcon() + '</button>' +
+      '<button class="icon-btn" style="margin-inline-start:6px" data-act="go" data-href="/settings" aria-label="الإعدادات">⚙️</button>' +
       '<div class="pill" style="margin-inline-start:8px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
       '<h1 dir="ltr" style="letter-spacing:.5px">H.TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
@@ -311,7 +316,8 @@
 
   function header(title, sub) {
     return '<div class="topbar"><div class="topbar-row"><button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="back" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><div class="spacer"></div>' +
-      '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
+      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/settings" aria-label="الإعدادات">⚙️</button>' +
+      '<div class="pill" style="margin-inline-start:6px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
       '<h1 style="margin-top:10px">' + esc(title) + '</h1><p>' + esc(sub || '') + '</p></div>';
   }
 
@@ -654,7 +660,7 @@
   function currentCertLevel() { var h = location.hash.replace(/^#/, '').split('/'); return h[2] || 'a1'; }
   function renderCert(levelId) {
     var lv = level(levelId) || { code: 'A1' }, c = S.certs[levelId] || { pct: 0, at: Date.now() };
-    var name = c.name || '';
+    var name = c.name || S.name || '';
     app.innerHTML = header('شهادة ' + esc(lv.code), 'اكتب اسمك وخلّي الشهادة باسمك') +
       '<div class="section"><input id="certName" class="dict-q" placeholder="اسمك زي ما تحب يظهر" value="' + esc(name) + '">' +
       '<div style="margin-top:12px"><canvas id="certC" width="900" height="1200" style="width:100%;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12)"></canvas></div>' +
@@ -1176,25 +1182,55 @@
   /* ---------------- settings ---------------- */
   function renderSettings() {
     var rates = [['0.7', 'بطيء'], ['0.9', 'عادي'], ['1.1', 'سريع']];
-    var themes = [['auto', 'زي الموبايل'], ['light', 'نهاري'], ['dark', 'ليلي']];
-    app.innerHTML = header('الإعدادات', 'النطق والتقدم') +
+    var themes = [['auto', 'تلقائي'], ['light', 'نهاري'], ['dark', 'ليلي']];
+    var sizes = [['s', 'صغير'], ['m', 'عادي'], ['l', 'كبير']];
+    var lastUp = '';
+    try { lastUp = localStorage.getItem('engli.updated') || ''; } catch (e) { }
+    app.innerHTML = header('الإعدادات', 'المظهر والصوت والتخزين') +
       '<div class="section"><div class="section-head"><h2>المظهر</h2></div><div class="chips">' +
       themes.map(function (x) { return '<button class="chip-tab ' + (themePref() === x[0] ? 'on' : '') + '" data-act="theme-set" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="muted" style="margin-top:8px;font-size:12.5px">الوضع الحالي: ' + (currentTheme() === 'dark' ? 'ليلي' : 'نهاري') + ' · اختيارك بيتحفظ وبيشتغل برضه من غير نت.</div></div>' +
-      '<div class="section"><div class="section-head"><h2>سرعة النطق</h2></div><div class="chips">' +
-      rates.map(function (r) { return '<button class="chip-tab ' + (String(S.settings.rate) === r[0] ? 'on' : '') + '" data-act="rate" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>' +
-      '<div style="margin-top:10px"><button class="btn btn-line" data-act="say" data-text="Hello, how are you today?">🔊 جرّب الصوت</button></div></div>' +
-      '<div class="section"><div class="section-head"><h2>صوت النطق</h2></div><div class="card"><select id="voiceSel" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid #e6ebf3;font-size:14px;direction:ltr">' +
+      '<div class="muted" style="margin-top:8px;font-size:12.5px">الوضع الحالي: ' + (currentTheme() === 'dark' ? 'ليلي' : 'نهاري') + ' · "تلقائي" بيتبع وضع الموبايل.</div></div>' +
+      '<div class="section"><div class="section-head"><h2>حجم خط المحتوى</h2></div><div class="chips">' +
+      sizes.map(function (x) { return '<button class="chip-tab ' + ((S.settings.fs || 'm') === x[0] ? 'on' : '') + '" data-act="fs" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="section"><div class="section-head"><h2>الصوت</h2></div><div class="card">' +
+      '<div class="set-row"><div><div class="lb">النطق</div><div class="hint">لو قافله مفيش صوت خالص</div></div>' +
+      '<button class="chip-tab ' + (S.settings.sound === false ? '' : 'on') + '" data-act="sound" data-v="' + (S.settings.sound === false ? '1' : '0') + '">' + (S.settings.sound === false ? 'مقفول' : 'شغال') + '</button></div>' +
+      '<div class="set-row"><div><div class="lb">سرعة القراءة</div></div><div class="chips">' +
+      rates.map(function (r) { return '<button class="chip-tab ' + (String(S.settings.rate) === r[0] ? 'on' : '') + '" data-act="rate" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="set-row"><div><div class="lb">صوت النطق</div><div class="hint">الأصوات المتاحة: ' + voices.length + '</div></div></div>' +
+      '<select id="voiceSel" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;direction:ltr">' +
       '<option value="">تلقائي (أفضل صوت متاح)</option>' + voices.map(function (v) { return '<option value="' + esc(v.name) + '"' + (S.settings.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' — ' + v.lang) + '</option>'; }).join('') + '</select>' +
-      '<div class="muted" style="margin-top:8px">الأصوات المتاحة: ' + voices.length + '. لو مفيش غير واحد، نزّل أصوات من إعدادات الآيفون ← إمكانية الوصول ← المحتوى المنطوق.</div></div></div>' +
-      '<div class="section"><div class="section-head"><h2>التطبيق</h2></div><div class="card"><div style="font-size:13.5px;line-height:1.9">' +
-      '<b>تثبيت على الشاشة:</b> من سفاري دوس على زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».<br>' +
-      '<b>بياناتك:</b> كل تقدمك محفوظ على الجهاز نفسه (مش على سيرفر).</div></div></div>' +
-      '<div class="section"><div class="section-head"><h2>بدون نت</h2></div><div class="card"><div id="offLine" style="font-size:13.5px;line-height:1.9">' + offlineText() + '</div></div></div>' +
+      '<div style="margin-top:10px"><button class="btn btn-line" data-act="say" data-text="Hello, how are you today?">🔊 جرّب الصوت</button></div>' +
+      '<div class="muted" style="margin-top:8px;font-size:12px">لو مفيش غير صوت واحد، نزّل أصوات من إعدادات الآيفون ← إمكانية الوصول ← المحتوى المنطوق.</div></div></div>' +
+      '<div class="section"><div class="section-head"><h2>الاسم على الشهادة</h2></div><div class="card">' +
+      '<input id="setName" class="dict-q" placeholder="اسمك زي ما تحب يظهر" value="' + esc(S.name || '') + '">' +
+      '<div style="margin-top:10px"><button class="btn btn-line" data-act="name-save">احفظ الاسم</button></div></div></div>' +
+      '<div class="section"><div class="section-head"><h2>بدون نت</h2></div><div class="card">' +
+      '<div id="offLine" style="font-size:13.5px;line-height:1.9">' + offlineText() + '</div>' +
+      '<div id="cacheInfo" class="muted" style="margin-top:8px;font-size:12.5px">بنتحقق من التخزين…</div>' +
+      '<div style="margin-top:10px"><button class="btn btn-primary" data-act="sw-update">حدّث التطبيق</button></div>' +
+      '<div class="muted" style="margin-top:6px;font-size:11.5px">دوسه وانت على نت، وهو ينزّل أي نسخة جديدة ويجدّد الكاش.</div></div></div>' +
+      '<div class="section"><div class="section-head"><h2>عن التطبيق</h2></div><div class="card">' +
+      '<div class="set-row"><div class="lb">الإصدار</div><div class="muted" dir="ltr">v' + APPV + '</div></div>' +
+      '<div class="set-row"><div class="lb">آخر تحديث</div><div class="muted">' + (lastUp ? esc(lastUp) : '—') + '</div></div>' +
+      '<div class="set-row"><div><div class="lb">تثبيت على الشاشة</div><div class="hint">مشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية</div></div></div>' +
+      '</div></div>' +
       '<div class="section"><button class="btn btn-ghost" style="color:#b91c1c" data-act="reset">امسح كل التقدم</button></div>' +
-      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">H.TARRAD · v1.0 · ' + APPV + '</div></div>';
+      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">H.TARRAD · v1.0</div></div>';
     var sel = document.getElementById('voiceSel');
     if (sel) sel.onchange = function () { S.settings.voice = sel.value; save(); toast('تم'); };
+    fillCacheInfo();
+  }
+  function fillCacheInfo() {
+    if (!(window.caches && caches.keys)) return;
+    caches.keys().then(function (ks) {
+      return Promise.all(ks.map(function (k) { return caches.open(k).then(function (c) { return c.keys(); }).then(function (r) { return { k: k, n: r.length }; }); }));
+    }).then(function (list) {
+      var el = document.getElementById('cacheInfo');
+      if (!el) return;
+      if (!list.length) { el.textContent = 'مفيش نسخة محفوظة لسه. افتح التطبيق وانت على نت مرة واحدة.'; return; }
+      el.textContent = 'محفوظ على الجهاز: ' + list.map(function (x) { return x.k + ' (' + x.n + ' ملف)'; }).join(' · ');
+    }).catch(function () { });
   }
 
   /* ---------------- alphabet ---------------- */
@@ -1440,6 +1476,16 @@
     if (act === 'srs-know' || act === 'srs-again') { srsUpdate(t.dataset.en, act === 'srs-know'); R.flip = false; R.i = 0; renderReview(); return; }
     if (act === 'mistakes-clear') { S.mistakes = []; save(); renderMistakes(); return; }
     if (act === 'theme-set') { setThemePref(t.dataset.v); renderSettings(); return; }
+    if (act === 'fs') { S.settings.fs = t.dataset.v; save(); applyFontScale(); renderSettings(); return; }
+    if (act === 'sound') { S.settings.sound = t.dataset.v === '1'; save(); renderSettings(); return; }
+    if (act === 'name-save') { var ni = document.getElementById('setName'); S.name = ((ni && ni.value) || '').trim(); save(); toast('اتحفظ الاسم ✅'); return; }
+    if (act === 'sw-update') {
+      if (!('serviceWorker' in navigator)) { toast('التحديث مش مدعوم هنا'); return; }
+      navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).then(function () {
+        toast('بنجدد التطبيق…'); setTimeout(function () { location.reload(); }, 1400);
+      }).catch(function () { toast('محتاج نت عشان يحدّث'); });
+      return;
+    }
     if (act === 'theme-toggle') { setThemePref(currentTheme() === 'dark' ? 'light' : 'dark'); route(); return; }
     if (act === 'rate') { S.settings.rate = parseFloat(t.dataset.v); save(); renderSettings(); return; }
     if (act === 'reset') {
@@ -1509,6 +1555,7 @@
       try { localStorage.setItem('engli.offline', '1'); } catch (e) { }
       var el = document.getElementById('offLine');
       if (el) el.innerHTML = offlineText();
+      fillCacheInfo();
       if (first) tellOffline(0);
     }).catch(function () { });
   }
@@ -1517,6 +1564,8 @@
   route();
   try { if (!localStorage.getItem('engli.onboarded')) onboarding(); } catch (e) { }
   applyTheme();
+  applyFontScale();
+  try { var pv = localStorage.getItem('engli.updatedVer') || ''; if (pv !== APPV) { localStorage.setItem('engli.updatedVer', APPV); localStorage.setItem('engli.updated', new Date().toLocaleDateString('ar-EG') + ' · ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })); } } catch (e) { }
   try {
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
