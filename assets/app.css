@@ -5,15 +5,26 @@
   --r:20px; --shadow:0 6px 22px rgba(15,23,42,.07);
   --nav-h:64px;
 }
+
+/* ---------- bundled type: IBM Plex Sans Arabic (Arabic) + Inter (Latin) ---------- */
+@font-face{font-family:'PlexAr';src:url('fonts/IBMPlexSansArabic-400-arabic.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+200C-200D,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF,U+FEFF}
+@font-face{font-family:'PlexAr';src:url('fonts/IBMPlexSansArabic-600-arabic.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+200C-200D,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF,U+FEFF}
+@font-face{font-family:'PlexAr';src:url('fonts/IBMPlexSansArabic-700-arabic.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+200C-200D,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF,U+FEFF}
+@font-face{font-family:'PlexAr';src:url('fonts/IBMPlexSansArabic-700-arabic.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+200C-200D,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF,U+FEFF}
+@font-face{font-family:'InterX';src:url('fonts/Inter-400-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'InterX';src:url('fonts/Inter-600-latin.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'InterX';src:url('fonts/Inter-800-latin.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:'InterX';src:url('fonts/Inter-600-latin.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-family:'PlexAr','InterX',-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  font-synthesis-weight:none;
   background:var(--bg); color:var(--ink); font-size:16px; line-height:1.65;
   padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));
   -webkit-text-size-adjust:100%;
 }
-.en{direction:ltr;unicode-bidi:isolate;text-align:inherit;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.2px}
+.en{direction:ltr;unicode-bidi:isolate;text-align:inherit;font-family:'InterX','PlexAr',-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.2px}
 button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit;direction:inherit}
 h1,h2,h3,h4{margin:0;line-height:1.35}
 p{margin:0}
@@ -150,7 +161,7 @@ table.g td.en{direction:ltr;text-align:right}
 .opt.wrong .k{background:#fca5a5;color:#7f1d1d}
 .opt[disabled]{opacity:1}
 
-.type-in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:17px;direction:ltr;text-align:left;font-family:-apple-system,"SF Pro Text",Arial,sans-serif;background:#f8fafc}
+.type-in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:17px;direction:ltr;text-align:left;font-family:'InterX',-apple-system,"SF Pro Text",Arial,sans-serif;background:#f8fafc}
 .type-in:focus{outline:none;border-color:#4f46e5;background:#fff}
 .order-pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:44px;padding:8px;background:#f8fafc;border:1.5px dashed #dbe3ee;border-radius:14px}
 .chip{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:8px 12px;font-size:15px;font-weight:600;direction:ltr}
@@ -376,7 +387,7 @@ html[data-theme="light"]{
   color-scheme:light;
 }
 
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+body{background:var(--bg);color:var(--ink);font-family:'PlexAr','InterX',-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
 .card,.level-card,.qbox,.vocab,.dlg,.unit-row,.lesson-row,.stats3 div{background:var(--card);box-shadow:var(--shadow)}
 .section-head a,.ring,.level-card .mini,.stats3 b,.rich b{color:var(--brand)}
 .ring svg circle:last-child{stroke:var(--brand)}

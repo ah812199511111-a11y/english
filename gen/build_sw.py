@@ -27,6 +27,22 @@ def collect():
     # the manifest and the icons it names are fetched by the browser at install
     if 'manifest.webmanifest' not in urls:
         urls.append('manifest.webmanifest')
+    # fonts and other assets referenced from the stylesheet
+    for css_name in ('assets/app.css',):
+        css_path = os.path.join(ROOT, css_name)
+        if os.path.exists(css_path):
+            css_src = open(css_path, encoding='utf-8').read()
+            for m in re.finditer(r"url\(['\"]?([^'\)\"]+)['\"]?\)", css_src):
+                u = m.group(1)
+                if u.startswith(('http://', 'https://', 'data:')):
+                    continue
+                full = os.path.join(os.path.dirname(css_path), u)
+                if not os.path.exists(full):
+                    print('missing asset referenced by app.css: ' + u, file=sys.stderr)
+                    continue
+                rel = os.path.relpath(full, ROOT).replace(os.sep, '/')
+                if rel not in urls:
+                    urls.append(rel)
     man = os.path.join(ROOT, 'manifest.webmanifest')
     if os.path.exists(man):
         for ic in re.findall(r'"src"\s*:\s*"([^"]+)"', open(man, encoding='utf-8').read()):

@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '41';
+  var APPV = '42';
   function markSVG(sz) {
     var r = Math.round(sz * 0.28);
     return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 180 180" style="display:block;border-radius:' + r + 'px" aria-hidden="true">' +
