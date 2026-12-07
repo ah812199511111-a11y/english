@@ -159,6 +159,8 @@
     else if (parts[0] === 'podcast') renderPodcast();
     else if (parts[0] === 'mywords') renderMyWords();
     else if (parts[0] === 'compare') renderCompare(parts[1] || '');
+    else if (parts[0] === 'kids') renderKids();
+    else if (parts[0] === 'speak') renderSpeak();
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -235,7 +237,10 @@
       '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">🎧</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/mywords"><div style="font-size:22px">📝</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي أنا</div><div class="muted" style="font-size:11px;margin-top:2px">ضيف أي كلمة</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/compare"><div style="font-size:22px">🤝</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي صاحبك</div><div class="muted" style="font-size:11px;margin-top:2px">لينك للمقارنة</div></button></div></div>';
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/compare"><div style="font-size:22px">🤝</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي صاحبك</div><div class="muted" style="font-size:11px;margin-top:2px">لينك للمقارنة</div></button></div></div>' +
+      '<div class="section"><div class="row" style="gap:10px">' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/speak"><div style="font-size:22px">🎙️</div><div style="font-weight:700;font-size:13px;margin-top:4px">تدريب النطق</div><div class="muted" style="font-size:11px;margin-top:2px">اسمع وسجّل وقارن</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/kids"><div style="font-size:22px">🧸</div><div style="font-weight:700;font-size:13px;margin-top:4px">وضع الأطفال</div><div class="muted" style="font-size:11px;margin-top:2px">دروس كبيرة وبسيطة</div></button></div></div>';
   }
 
 
@@ -1006,6 +1011,74 @@
       '<div class="muted" style="font-size:12px;margin-top:10px">اللينك فيه أرقامك بس، مفيش اسم ولا إيميل ولا أي حاجة تانية. لو مش عايز تشاركها، متبعتوش.</div></div>';
   }
 
+  /* ---------------- kids mode + pronunciation practice ---------------- */
+  function renderKids() {
+    var lv = level('a1');
+    var units = (lv && lv.units) || [];
+    app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🧸</div><div>هيا نتعلم</div></div><div class="spacer"></div>' +
+      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/">✕</button></div>' +
+      '<h1>إنجليزي للأطفال</h1><p>دروس كبيرة وواضحة، وكلمات بصور</p></div>' +
+      '<div class="section">' + units.map(function (u, ui) {
+        var emoji = ['🐣', '🍎', '🐶', '🚗', '🏠', '🎨', '🌞', '🎈'][ui % 8];
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">' + emoji + '</div>' +
+          '<div class="grow"><div style="font-weight:800;font-size:17px">' + esc(u.title) + '</div>' +
+          '<div class="muted" style="font-size:13px;margin-top:2px">' + unitDone(u) + ' من ' + u.lessons.length + ' دروس</div></div></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px">' +
+          u.lessons.map(function (le) {
+            var done = isDone(le.id);
+            return '<button class="btn ' + (done ? 'btn-ghost' : 'btn-primary') + '" style="padding:14px 10px;font-size:14px" data-act="open-lesson" data-id="' + le.id + '">' +
+              (done ? '⭐ ' : '▶ ') + esc(le.title) + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') + '</div>';
+  }
+  var PR = { i: 0, rec: null, chunks: [], url: '', state: 'idle' };
+  function speakLines() {
+    var out = [], lv = level(currentLevelId()) || level('a1');
+    if (!lv) return ['I am learning English.'];
+    lv.units.forEach(function (u) { u.lessons.forEach(function (le) { le.steps.forEach(function (x) {
+      if (x.t === 'vocab' && out.length < 8) out.push({ en: x.items[0].ex, ar: x.items[0].exAr || x.items[0].ar });
+    }); }); });
+    return out.length ? out : [{ en: 'I am learning English.', ar: 'أنا بتعلم إنجليزي.' }];
+  }
+  function renderSpeak() {
+    var lines = speakLines();
+    if (PR.i >= lines.length) PR.i = 0;
+    var cur = lines[PR.i];
+    app.innerHTML = header('تدريب النطق', 'اسمع الجملة، سجّل صوتك، وقارن — من غير تصحيح آلي') +
+      '<div class="section"><div class="card"><div class="en" dir="ltr" style="font-size:18px;font-weight:700;line-height:1.5">' + esc(cur.en) + '</div>' +
+      '<div class="muted" style="margin-top:6px;font-size:13px">' + esc(cur.ar) + '</div>' +
+      '<div class="row" style="gap:10px;margin-top:14px">' +
+      '<button class="btn btn-indigo grow" data-act="say" data-text="' + esc(cur.en) + '">🔊 اسمع الموديل</button>' +
+      (PR.state === 'rec' ? '<button class="btn btn-primary grow" data-act="pr-stop">⏹ وقف التسجيل</button>' : '<button class="btn btn-primary grow" data-act="pr-rec">🎙️ سجّل صوتك</button>') +
+      '</div>' +
+      (PR.url ? '<div style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:6px">صوتك:</div><audio controls src="' + PR.url + '" style="width:100%"></audio></div>' : '') +
+      '<div class="row" style="gap:10px;margin-top:12px">' +
+      '<button class="btn btn-ghost grow" data-act="pr-next">الجملة اللي بعدها</button>' +
+      '<span class="muted" style="font-size:12px">' + (PR.i + 1) + ' من ' + lines.length + '</span></div></div>' +
+      '<div class="muted" style="font-size:12px;margin-top:12px">مفيش تقييم آلي هنا: سفاري على الآيفون مش بيسمح بتصحيح النطق من غير خدمة مدفوعة. اللي بيفيد فعلاً إنك تسمع الموديل وتسجل وتقارن بإذنك.</div></div>';
+  }
+  function prRecord() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('التسجيل مش مدعوم على المتصفح ده'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      try {
+        var mr = new MediaRecorder(stream);
+        PR.chunks = []; PR.rec = mr; PR.state = 'rec'; renderSpeak();
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) PR.chunks.push(e.data); };
+        mr.onstop = function () {
+          try {
+            var type = (PR.chunks[0] && PR.chunks[0].type) || 'audio/mp4';
+            var blob = new Blob(PR.chunks, { type: type });
+            if (PR.url) URL.revokeObjectURL(PR.url);
+            PR.url = URL.createObjectURL(blob);
+          } catch (e) { }
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          PR.state = 'done'; renderSpeak();
+        };
+        mr.start();
+      } catch (e) { toast('مش قادر أبدأ التسجيل'); PR.state = 'idle'; renderSpeak(); }
+    }).catch(function () { toast('لازم تسمح للميكروفون الأول'); PR.state = 'idle'; renderSpeak(); });
+  }
+
   function renderMistakes() {
     var f = null;
     app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
@@ -1209,6 +1282,9 @@
       document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
       return;
     }
+    if (act === 'pr-rec') { prRecord(); return; }
+    if (act === 'pr-stop') { try { if (PR.rec && PR.rec.state !== 'inactive') PR.rec.stop(); } catch (e) { } return; }
+    if (act === 'pr-next') { PR.i++; PR.url = ''; PR.state = 'idle'; renderSpeak(); return; }
     if (act === 'mw-add') {
       var en = (document.getElementById('mwEn') || {}).value || '';
       var ar = (document.getElementById('mwAr') || {}).value || '';
