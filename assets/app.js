@@ -3,6 +3,7 @@
   var C = window.CURRICULUM;
   var ST = window.STORIES || [];
   var DL = window.DIALOGUES || [];
+  var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
@@ -153,6 +154,8 @@
     else if (parts[0] === 'dialogue' && parts[1]) renderDialogue(parts[1]);
     else if (parts[0] === 'plan') renderPlan();
     else if (parts[0] === 'challenge') renderChallenge();
+    else if (parts[0] === 'interests') renderInterests();
+    else if (parts[0] === 'interest' && parts[1]) renderInterest(parts[1]);
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -224,7 +227,8 @@
       '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">🗣️</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">🗓️</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>';
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">🎬</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>';
   }
 
 
@@ -858,6 +862,36 @@
       }).join('') +
       '<button class="btn btn-primary" style="width:100%" data-act="ch-check">تحقق من إجاباتي</button>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" style="width:100%" data-act="go" data-href="/plan">خطة الـ20 دقيقة</button></div></div>';
+  }
+
+  /* ---------------- interest / field vocabulary ---------------- */
+  function findInterest(id) { for (var i = 0; i < IN.length; i++) if (IN[i].id === id) return IN[i]; return null; }
+  function renderInterests() {
+    app.innerHTML = header('كلمات مجالك', 'مصطلحات الشغل الحقيقية — مونتاج، تصوير، وسوشيال ميديا') +
+      '<div class="section">' + IN.map(function (t) {
+        return '<button class="card" style="width:100%;text-align:right;margin-bottom:10px" data-act="go" data-href="/interest/' + t.id + '">' +
+          '<div class="row" style="gap:12px;align-items:center"><div style="font-size:26px">' + t.cover + '</div>' +
+          '<div class="grow"><div style="font-weight:700;font-size:14.5px">' + esc(t.title) + '</div>' +
+          '<div class="muted" style="font-size:12px;margin-top:2px" dir="ltr">' + esc(t.titleAr) + ' · ' + t.terms.length + ' كلمة</div></div>' +
+          '<div class="chev">\u2039</div></div></button>';
+      }).join('') + '</div>';
+  }
+  function renderInterest(id) {
+    var t = findInterest(id); if (!t) return go('/interests');
+    app.innerHTML = header(t.title, t.titleAr + ' · ' + t.terms.length + ' كلمة · مستوى ' + String(t.level).toUpperCase()) +
+      '<div class="section"><div class="muted" style="font-size:13px;margin-bottom:10px">' + esc(t.intro) + '</div>' +
+      t.terms.map(function (x) {
+        var saved = S.words.some(function (w) { return w.en === x[0]; });
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(x[0]) + '">🔊</button>' +
+          '<div class="grow"><div class="w en">' + esc(x[0]) + '</div><div class="ar">' + esc(x[1]) + '</div>' +
+          '<div class="ex"><span class="en">' + esc(x[2]) + '</span><br><span style="color:#94a3b8">' + esc(x[3]) + '</span></div></div>' +
+          '<button class="star ' + (saved ? 'on' : '') + '" data-act="word" data-en="' + esc(x[0]) + '" data-ar="' + esc(x[1]) + '" data-ex="' + esc(x[2]) + '">★</button></div>';
+      }).join('') +
+      '<div class="section-head" style="margin-top:18px"><h2>جمل جاهزة</h2></div>' +
+      t.phrases.map(function (ph) {
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">🔊</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
+      }).join('') +
+      '<div class="muted" style="font-size:12px;margin-top:10px">دوس ★ تحفظ الكلمة في كلماتي، وهتلاقيها في المراجعة.</div></div>';
   }
 
   function renderMistakes() {
