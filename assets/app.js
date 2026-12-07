@@ -5,7 +5,23 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '35';
+  var APPV = '38';
+  var THEME_KEY = 'engli.theme';
+  function themePref() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  function currentTheme() {
+    var p = themePref();
+    if (p === 'dark' || p === 'light') return p;
+    try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function applyTheme() {
+    var th = currentTheme();
+    document.documentElement.setAttribute('data-theme', th);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', th === 'dark' ? '#0a1120' : '#f4f7fc');
+    return th;
+  }
+  function setThemePref(v) { try { localStorage.setItem(THEME_KEY, v); } catch (e) { } applyTheme(); }
+  function themeIcon() { return currentTheme() === 'dark' ? '\u2600\ufe0f' : '\u{1F319}'; }
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
@@ -219,7 +235,8 @@
     }
     app.innerHTML =
       '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
-      '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
+      '<button class="icon-btn" data-act="theme-toggle" aria-label="الوضع الليلي أو النهاري">' + themeIcon() + '</button>' +
+      '<div class="pill" style="margin-inline-start:8px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
       '<h1 dir="ltr" style="letter-spacing:.5px">H.TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
       '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
@@ -1159,7 +1176,11 @@
   /* ---------------- settings ---------------- */
   function renderSettings() {
     var rates = [['0.7', 'بطيء'], ['0.9', 'عادي'], ['1.1', 'سريع']];
+    var themes = [['auto', 'زي الموبايل'], ['light', 'نهاري'], ['dark', 'ليلي']];
     app.innerHTML = header('الإعدادات', 'النطق والتقدم') +
+      '<div class="section"><div class="section-head"><h2>المظهر</h2></div><div class="chips">' +
+      themes.map(function (x) { return '<button class="chip-tab ' + (themePref() === x[0] ? 'on' : '') + '" data-act="theme-set" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="muted" style="margin-top:8px;font-size:12.5px">الوضع الحالي: ' + (currentTheme() === 'dark' ? 'ليلي' : 'نهاري') + ' · اختيارك بيتحفظ وبيشتغل برضه من غير نت.</div></div>' +
       '<div class="section"><div class="section-head"><h2>سرعة النطق</h2></div><div class="chips">' +
       rates.map(function (r) { return '<button class="chip-tab ' + (String(S.settings.rate) === r[0] ? 'on' : '') + '" data-act="rate" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<div style="margin-top:10px"><button class="btn btn-line" data-act="say" data-text="Hello, how are you today?">🔊 جرّب الصوت</button></div></div>' +
@@ -1418,6 +1439,8 @@
     }
     if (act === 'srs-know' || act === 'srs-again') { srsUpdate(t.dataset.en, act === 'srs-know'); R.flip = false; R.i = 0; renderReview(); return; }
     if (act === 'mistakes-clear') { S.mistakes = []; save(); renderMistakes(); return; }
+    if (act === 'theme-set') { setThemePref(t.dataset.v); renderSettings(); return; }
+    if (act === 'theme-toggle') { setThemePref(currentTheme() === 'dark' ? 'light' : 'dark'); route(); return; }
     if (act === 'rate') { S.settings.rate = parseFloat(t.dataset.v); save(); renderSettings(); return; }
     if (act === 'reset') {
       if (confirm('متأكد؟ هتمسح كل التقدم والكلمات المحفوظة.')) { localStorage.removeItem(KEY); S = defaults(); save(); go('/'); toast('اتمسح'); }
@@ -1446,6 +1469,7 @@
     var d = document.createElement('div');
     d.className = 'sheet-wrap';
     d.innerHTML = '<div class="logo">\u{1F524}</div><h1 dir="ltr" style="letter-spacing:.6px">H.TARRAD</h1>' +
+      '<p class="welcome-en" dir="ltr">Welcome to H.TARRAD</p>' +
       '<p>\u0645\u0646 \u0623\u0648\u0644 \u062d\u0631\u0641 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0643\u0644\u0645. \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643.</p>' +
       '<ul><li><b>\u{1F3A7}</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
       '<li><b>\u{1F9E9}</b><div>\u0642\u0648\u0627\u0639\u062f \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0648\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0642\u0635\u064a\u0631\u0629</div></li>' +
@@ -1492,6 +1516,14 @@
   /* ---------------- boot ---------------- */
   route();
   try { if (!localStorage.getItem('engli.onboarded')) onboarding(); } catch (e) { }
+  applyTheme();
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onMQ = function () { if (themePref() === 'auto') applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener('change', onMQ); else if (mq.addListener) mq.addListener(onMQ);
+    }
+  } catch (e) { }
   window.addEventListener('load', initOffline);
   window.addEventListener('online', function () { initOffline(); });
 })();

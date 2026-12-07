@@ -299,3 +299,162 @@ table.g td.en{direction:ltr;text-align:right}
 .ma{font-size:14px;color:#0f766e;font-weight:700;margin-top:4px}
 .opt.ok{background:#dcfce7;border-color:#86efac}
 .opt.bad{background:#fee2e2;border-color:#fca5a5}
+
+/* ===================================================================
+   Theme: navy + sky. Night is the default; [data-theme="light"] is day.
+   Everything below is driven by the tokens in :root so both themes
+   stay in step.
+   =================================================================== */
+:root{
+  --bg:#0a1120; --card:#121c2e; --ink:#e8eefb; --muted:#8ea0bb; --line:#22314a;
+  --brand:#38bdf8; --brand2:#22d3ee; --indigo:#818cf8; --gold:#fbbf24;
+  --ok:#4ade80; --okbg:#0f2a1e; --bad:#fb7185; --badbg:#2e1520;
+  --shadow:0 6px 22px rgba(2,6,23,.5);
+  --topbar-bg:linear-gradient(135deg,#0e1a2f,#16304f); --topbar-ink:#fff;
+  --topbar-shadow:0 8px 24px rgba(2,6,23,.6); --topbar-line:#22314a;
+  --chip-bg:rgba(56,189,248,.18); --pill-ink:#bae6fd;
+  --hero-bg:linear-gradient(135deg,#123a63,#155e91 70%,#1d6fa8); --hero-ink:#fff;
+  --hero-shadow:0 10px 26px rgba(56,189,248,.22); --hero-blob:rgba(255,255,255,.12);
+  --hero-cta-bg:#38bdf8; --hero-cta-ink:#06121f;
+  --badge-ink:#06121f;
+  --b0:linear-gradient(135deg,#38bdf8,#0284c7); --b1:linear-gradient(135deg,#3b82f6,#1d4ed8);
+  --b2:linear-gradient(135deg,#6366f1,#4338ca); --b3:linear-gradient(135deg,#22d3ee,#0891b2);
+  --b4:linear-gradient(135deg,#0ea5e9,#0369a1); --bline:#22314a;
+  --btn1-bg:linear-gradient(135deg,#0ea5e9,#38bdf8); --btn1-ink:#06121f;
+  --btn1-shadow:0 6px 16px rgba(56,189,248,.25);
+  --btn2-bg:linear-gradient(135deg,#6366f1,#818cf8); --btn2-ink:#fff;
+  --btn2-shadow:0 6px 16px rgba(99,102,241,.28);
+  --ghost-bg:#182436; --ghost-ink:#cbd5e1; --ghost-line:#26364f;
+  --chip-on-bg:#38bdf8; --chip-on-ink:#06121f;
+  --bar-bg:#1b2a42; --bar-fill:linear-gradient(90deg,#0ea5e9,#38bdf8);
+  --pbar-bg:rgba(10,17,32,.94); --field-bg:#16223a; --sel-bg:#1a2a4a;
+  --opt-bg:#16223a; --key-bg:#1d2b45; --key-ink:#9fb2cc;
+  --okline:#1f6b45; --okink:#a7f3c8; --okkey:#06170f;
+  --badline:#6b2438; --badink:#ffc0cb; --badkey:#1e0a11;
+  --pfoot-top:rgba(10,17,32,.92); --goldbg:#2a2410; --goldink:#fbbf24; --chev:#3d4d68;
+  --big-bg:linear-gradient(135deg,#0ea5e9,#22d3ee); --big-shadow:0 12px 30px rgba(34,211,238,.28);
+  --xp-bg:#10243a; --xp-ink:#7dd3fc;
+  --nav-bg:rgba(10,17,32,.96); --nav-off:#64748b;
+  --toast-bg:#1c2b45; --toast-ink:#e8eefb;
+  --sheet-bg:linear-gradient(160deg,#0e1a2f,#123a63);
+  --lv-on-bg:linear-gradient(135deg,#0ea5e9,#38bdf8); --lv-on-ink:#06121f; --lv-on-pb:rgba(6,18,31,.25);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --card:#ffffff; --ink:#0e1a2e; --muted:#5d6b82; --line:#dfe6f1;
+  --brand:#0369a1; --brand2:#0ea5e9; --indigo:#4f46e5; --gold:#b45309;
+  --ok:#15803d; --okbg:#e7f6ec; --bad:#b91c1c; --badbg:#fdeaea;
+  --shadow:0 6px 20px rgba(14,26,46,.08);
+  --topbar-bg:linear-gradient(135deg,#0e1a2f,#16304f); --topbar-ink:#fff;
+  --topbar-shadow:0 8px 24px rgba(14,26,46,.16); --topbar-line:#0e1a2f;
+  --chip-bg:rgba(255,255,255,.16); --pill-ink:#e0f2fe;
+  --hero-bg:linear-gradient(135deg,#0369a1,#0284c7 70%,#0ea5e9); --hero-ink:#fff;
+  --hero-shadow:0 10px 24px rgba(3,105,161,.2); --hero-blob:rgba(255,255,255,.14);
+  --hero-cta-bg:#fff; --hero-cta-ink:#0369a1;
+  --badge-ink:#fff;
+  --b0:linear-gradient(135deg,#0284c7,#0369a1); --b1:linear-gradient(135deg,#2563eb,#1d4ed8);
+  --b2:linear-gradient(135deg,#4f46e5,#4338ca); --b3:linear-gradient(135deg,#0891b2,#0e7490);
+  --b4:linear-gradient(135deg,#0369a1,#075985); --bline:#dfe6f1;
+  --btn1-bg:linear-gradient(135deg,#0369a1,#0ea5e9); --btn1-ink:#fff;
+  --btn1-shadow:0 6px 16px rgba(3,105,161,.2);
+  --btn2-bg:linear-gradient(135deg,#4f46e5,#6366f1); --btn2-ink:#fff;
+  --btn2-shadow:0 6px 16px rgba(79,70,229,.2);
+  --ghost-bg:#eef3fb; --ghost-ink:#1f2c42; --ghost-line:#dbe4f0;
+  --chip-on-bg:#0369a1; --chip-on-ink:#fff;
+  --bar-bg:#e4ebf5; --bar-fill:linear-gradient(90deg,#0284c7,#38bdf8);
+  --pbar-bg:rgba(244,247,252,.94); --field-bg:#f7fafd; --sel-bg:#e6f2fd;
+  --opt-bg:#f8fafd; --key-bg:#e8eef7; --key-ink:#5d6b82;
+  --okline:#a9d6b8; --okink:#0f3d22; --okkey:#0f3d22;
+  --badline:#e8b4ae; --badink:#6d1f1f; --badkey:#6d1f1f;
+  --pfoot-top:rgba(244,247,252,.92); --goldbg:#fdf3e2; --goldink:#8a5a12; --chev:#b9c4d4;
+  --big-bg:linear-gradient(135deg,#0284c7,#38bdf8); --big-shadow:0 12px 28px rgba(2,132,199,.22);
+  --xp-bg:#e6f2fd; --xp-ink:#075985;
+  --nav-bg:rgba(255,255,255,.97); --nav-off:#8494a8;
+  --toast-bg:#0e1a2f; --toast-ink:#fff;
+  --sheet-bg:linear-gradient(160deg,#0e1a2f,#123a63);
+  --lv-on-bg:linear-gradient(135deg,#0369a1,#0ea5e9); --lv-on-ink:#fff; --lv-on-pb:rgba(255,255,255,.3);
+  color-scheme:light;
+}
+
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+.card,.level-card,.qbox,.vocab,.dlg,.unit-row,.lesson-row,.stats3 div{background:var(--card);box-shadow:var(--shadow)}
+.section-head a,.ring,.level-card .mini,.stats3 b,.rich b{color:var(--brand)}
+.ring svg circle:last-child{stroke:var(--brand)}
+
+.topbar{background:var(--topbar-bg);color:var(--topbar-ink);box-shadow:var(--topbar-shadow);border-bottom:1px solid var(--topbar-line)}
+.topbar h1,.topbar p{color:var(--topbar-ink)}
+.topbar p{opacity:.8}
+.brand-logo{background:var(--chip-bg);color:var(--topbar-ink)}
+.pill{background:var(--chip-bg);color:var(--pill-ink)}
+.topbar .icon-btn{background:var(--chip-bg) !important;color:var(--topbar-ink) !important;box-shadow:none !important}
+
+.hero{background:var(--hero-bg);color:var(--hero-ink);box-shadow:var(--hero-shadow)}
+.hero:after,.hero:before{background:var(--hero-blob)}
+.hero .cta{background:var(--hero-cta-bg);color:var(--hero-cta-ink)}
+
+.level-card .badge{color:var(--badge-ink)}
+.level-card .badge.l0{background:var(--b0)}
+.level-card .badge.l1{background:var(--b1)}
+.level-card .badge.l2{background:var(--b2)}
+.level-card .badge.l3{background:var(--b3)}
+.level-card .badge.l4{background:var(--b4)}
+.level-card .badge.lx{background:var(--bline);color:var(--muted)}
+
+.btn-primary{background:var(--btn1-bg);color:var(--btn1-ink);box-shadow:var(--btn1-shadow)}
+.btn-indigo{background:var(--btn2-bg);color:var(--btn2-ink);box-shadow:var(--btn2-shadow)}
+.btn-ghost{background:var(--ghost-bg);color:var(--ghost-ink);border:1px solid var(--ghost-line)}
+.btn-line{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.chip-tab{background:var(--card);border:1.5px solid var(--line);color:var(--muted)}
+.chip-tab.on{background:var(--chip-on-bg);border-color:var(--chip-on-bg);color:var(--chip-on-ink)}
+.bar{background:var(--bar-bg)}
+.bar > i{background:var(--bar-fill)}
+
+.lv-chips{gap:6px;padding:2px 14px 6px;overflow:visible}
+.lv-chip{background:var(--card);box-shadow:var(--shadow);flex:1 1 0;min-width:0;padding:9px 4px;border-radius:14px}
+.lv-chip .c{color:var(--ink);font-size:14px}
+.lv-chip .n{color:var(--muted);font-size:10px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-chip .pb{background:var(--bar-bg)}
+.lv-chip .pb i{background:var(--bar-fill)}
+.lv-chip.on{background:var(--lv-on-bg);color:var(--lv-on-ink)}
+.lv-chip.on .c{color:var(--lv-on-ink)}
+.lv-chip.on .n{color:var(--lv-on-ink);opacity:.82}
+.lv-chip.on .pb{background:var(--lv-on-pb)}
+
+.pbar-wrap{background:var(--pbar-bg);border-bottom:1px solid var(--line)}
+.icon-btn{background:var(--card);color:var(--ink)}
+.type-in,.order-pool{background:var(--field-bg);border-color:var(--line);color:var(--ink)}
+.type-in:focus{border-color:var(--brand);background:var(--field-bg)}
+.chip,.mchip{background:var(--card);border-color:var(--line);color:var(--ink)}
+.mchip.sel,.opt.sel{border-color:var(--indigo);background:var(--sel-bg)}
+.opt{background:var(--opt-bg);border-color:var(--line);color:var(--ink)}
+.opt .k{background:var(--key-bg);color:var(--key-ink)}
+.opt.correct{border-color:var(--okline);background:var(--okbg);color:var(--okink)}
+.opt.correct .k{background:var(--okline);color:var(--okkey)}
+.opt.wrong{border-color:var(--badline);background:var(--badbg);color:var(--badink)}
+.opt.wrong .k{background:var(--badline);color:var(--badkey)}
+.mchip.ok{border-color:var(--okline);background:var(--okbg)}
+.mchip.no{border-color:var(--badline);background:var(--badbg)}
+.fb.ok{background:var(--okbg);color:var(--okink)}
+.fb.no{background:var(--badbg);color:var(--badink)}
+.pfoot{background:linear-gradient(to top,var(--bg) 62%,var(--pfoot-top) 100%)}
+.lesson-row .num{background:var(--field-bg);color:var(--muted)}
+.lesson-row.quiz .num{background:var(--goldbg);color:var(--goldink)}
+.unit-row .ic{background:var(--field-bg)}
+.chev{color:var(--chev)}
+
+.done{padding:30px 14px}
+.done .big{background:var(--big-bg);box-shadow:var(--big-shadow)}
+.done .xp{background:var(--xp-bg);color:var(--xp-ink)}
+.stats3{gap:8px}
+.stats3 div{padding:12px 6px}
+
+.nav{background:var(--nav-bg);border-top:1px solid var(--line)}
+.nav a{color:var(--nav-off)}
+.nav a.active{color:var(--brand)}
+.toast{background:var(--toast-bg);color:var(--toast-ink)}
+.sheet-wrap{background:var(--sheet-bg)}
+.sheet-wrap .btn{background:var(--hero-cta-bg);color:var(--hero-cta-ink)}
+select#voiceSel{background:var(--card);color:var(--ink);border-color:var(--line)}
+
+/* welcome / splash greeting */
+.sheet-wrap .welcome-en{font-size:19px;font-weight:800;letter-spacing:.2px;margin-top:10px;line-height:1.45;color:#fff;opacity:1;text-align:center;direction:ltr;unicode-bidi:isolate}
