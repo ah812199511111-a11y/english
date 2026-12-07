@@ -5,7 +5,19 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '39';
+  var APPV = '41';
+  function markSVG(sz) {
+    var r = Math.round(sz * 0.28);
+    return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 180 180" style="display:block;border-radius:' + r + 'px" aria-hidden="true">' +
+      '<defs><linearGradient id="htmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1a2f"/><stop offset="1" stop-color="#1b3c63"/></linearGradient></defs>' +
+      '<rect width="180" height="180" rx="40" fill="url(#htmg)"/>' +
+      '<rect x="44" y="60" width="18" height="66" rx="3" fill="#ffffff"/>' +
+      '<rect x="44" y="84" width="74" height="18" rx="3" fill="#ffffff"/>' +
+      '<rect x="100" y="60" width="18" height="66" rx="3" fill="#ffffff"/>' +
+      '<rect x="97" y="38" width="56" height="17" rx="3" fill="#38bdf8"/>' +
+      '<rect x="0.8" y="0.8" width="178.4" height="178.4" rx="39.4" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>' +
+      '</svg>';
+  }
   var THEME_KEY = 'engli.theme';
   function themePref() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
   function currentTheme() {
@@ -238,7 +250,7 @@
         '<button class="cta" data-act="go" data-href="/review">راجع كلماتك</button></div>';
     }
     app.innerHTML =
-      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
+      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">' + markSVG(34) + '</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
       '<button class="icon-btn" data-act="theme-toggle" aria-label="الوضع الليلي أو النهاري">' + themeIcon() + '</button>' +
       '<button class="icon-btn" style="margin-inline-start:6px" data-act="go" data-href="/settings" aria-label="الإعدادات">⚙️</button>' +
       '<div class="pill" style="margin-inline-start:8px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
@@ -612,11 +624,12 @@
   function startTest(kind, levelId) {
     var qs = kind === 'placement' ? shuffle(PLACEMENT.map(function (q) { return { q: q.q, options: q.options.slice(), answer: q.answer }; })) : levelQuestions(levelId, 10);
     if (!qs.length) { toast('مفيش أسئلة كفاية'); go('/learn'); return; }
-    T = { kind: kind, levelId: levelId, i: 0, ok: 0, qs: qs };
+    T = { kind: kind, levelId: levelId, i: 0, ok: 0, qs: qs, locked: false };
     drawTest();
   }
   function drawTest() {
     if (T.i >= T.qs.length) return finishTest();
+    T.locked = false;
     var q = T.qs[T.i], tot = T.qs.length;
     app.innerHTML = header(T.kind === 'placement' ? 'اختبار تحديد المستوى' : 'اختبار المستوى', 'سؤال ' + (T.i + 1) + ' من ' + tot) +
       '<div class="section"><div class="qbox"><div class="qtext en" dir="auto">' + esc(q.q) + '</div>' +
@@ -629,7 +642,7 @@
     navEl.innerHTML = '';
   }
   function finishTest() {
-    var pct = Math.round(T.ok / T.qs.length * 100);
+    var pct = Math.min(100, Math.round(T.ok / T.qs.length * 100));
     if (T.kind === 'placement') {
       var order = ['c1', 'b2', 'b1', 'a2', 'a1'];
       var lvId = pct >= 89 ? 'c1' : pct >= 78 ? 'b2' : pct >= 61 ? 'b1' : pct >= 39 ? 'a2' : 'a1';
@@ -1323,18 +1336,20 @@
     if (act === 'rev-prev') { R.i = (R.i - 1 + S.words.length) % S.words.length; R.flip = false; renderReview(); return; }
     if (act === 'quiz-words') { quizWords(); return; }
     if (act === 't-opt') {
+      if (T && T.locked) return;
       var tb = t.closest('.qbox'); if (!tb) return;
       tb.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('sel'); });
       t.classList.add('sel'); return;
     }
     if (act === 't-check') {
-      if (!T) return;
+      if (!T || T.locked) return;
       var sel = document.querySelector('.qbox .opt.sel');
       if (!sel) { toast('اختار إجابة الأول 🙂'); return; }
       var q = T.qs[T.i];
       var right = Number(sel.dataset.i) === q.answer;
       sel.classList.add(right ? 'ok' : 'bad');
       if (!right) { var good = document.querySelector('.qbox .opt[data-i="' + q.answer + '"]'); if (good) good.classList.add('ok'); }
+      T.locked = true;
       if (right) T.ok++;
       setTimeout(function () { T.i++; drawTest(); }, 650);
       return;
@@ -1514,7 +1529,7 @@
   function onboarding() {
     var d = document.createElement('div');
     d.className = 'sheet-wrap';
-    d.innerHTML = '<div class="logo">\u{1F524}</div><h1 dir="ltr" style="letter-spacing:.6px">H.TARRAD</h1>' +
+    d.innerHTML = '<div class="logo">' + markSVG(88) + '</div><h1 dir="ltr" style="letter-spacing:.6px">H.TARRAD</h1>' +
       '<p class="welcome-en" dir="ltr">Welcome to H.TARRAD</p>' +
       '<p>\u0645\u0646 \u0623\u0648\u0644 \u062d\u0631\u0641 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0643\u0644\u0645. \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643.</p>' +
       '<ul><li><b>\u{1F3A7}</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
