@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '34';
+  var APPV = '35';
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
@@ -218,9 +218,9 @@
         '<button class="cta" data-act="go" data-href="/review">راجع كلماتك</button></div>';
     }
     app.innerHTML =
-      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">HOSSAM TARRAD</div></div><div class="spacer"></div>' +
+      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
       '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
-      '<h1 dir="ltr" style="letter-spacing:.5px">HOSSAM TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
+      '<h1 dir="ltr" style="letter-spacing:.5px">H.TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
       '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
       '<div class="section"><div class="section-head"><h2>مسارك في ' + esc(a1.code) + '</h2><a href="#/level/' + a1.id + '">التفاصيل</a></div>' + pathHTML(a1.units, a1.id) + '</div>' +
@@ -660,7 +660,7 @@
       g.font = 'bold 92px system-ui, -apple-system, sans-serif';
       g.fillText(name || 'اسمك هنا', W / 2, 470);
       g.font = '38px system-ui, -apple-system, sans-serif';
-      g.fillText('أكمل مستوى ' + lv.code + ' في تطبيق HOSSAM TARRAD', W / 2, 560);
+      g.fillText('أكمل مستوى ' + lv.code + ' في تطبيق H.TARRAD', W / 2, 560);
       g.font = 'bold 120px system-ui, -apple-system, sans-serif';
       g.fillText(lv.code, W / 2, 730);
       g.font = '34px system-ui, -apple-system, sans-serif';
@@ -672,7 +672,7 @@
       g.direction = 'inherit';
       g.font = '28px system-ui, -apple-system, sans-serif';
       g.fillStyle = 'rgba(255,255,255,.75)';
-      g.fillText('HOSSAM TARRAD — خطوة صغيرة كل يوم', W / 2, H - 130);
+      g.fillText('H.TARRAD — خطوة صغيرة كل يوم', W / 2, H - 130);
     }
     draw();
     var inp = document.getElementById('certName');
@@ -1171,7 +1171,7 @@
       '<b>بياناتك:</b> كل تقدمك محفوظ على الجهاز نفسه (مش على سيرفر).</div></div></div>' +
       '<div class="section"><div class="section-head"><h2>بدون نت</h2></div><div class="card"><div id="offLine" style="font-size:13.5px;line-height:1.9">' + offlineText() + '</div></div></div>' +
       '<div class="section"><button class="btn btn-ghost" style="color:#b91c1c" data-act="reset">امسح كل التقدم</button></div>' +
-      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">HOSSAM TARRAD · v1.0 · ' + APPV + '</div></div>';
+      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">H.TARRAD · v1.0 · ' + APPV + '</div></div>';
     var sel = document.getElementById('voiceSel');
     if (sel) sel.onchange = function () { S.settings.voice = sel.value; save(); toast('تم'); };
   }
@@ -1445,7 +1445,7 @@
   function onboarding() {
     var d = document.createElement('div');
     d.className = 'sheet-wrap';
-    d.innerHTML = '<div class="logo">\u{1F524}</div><h1 dir="ltr" style="letter-spacing:.6px">HOSSAM TARRAD</h1>' +
+    d.innerHTML = '<div class="logo">\u{1F524}</div><h1 dir="ltr" style="letter-spacing:.6px">H.TARRAD</h1>' +
       '<p>\u0645\u0646 \u0623\u0648\u0644 \u062d\u0631\u0641 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0643\u0644\u0645. \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643.</p>' +
       '<ul><li><b>\u{1F3A7}</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
       '<li><b>\u{1F9E9}</b><div>\u0642\u0648\u0627\u0639\u062f \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0648\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0642\u0635\u064a\u0631\u0629</div></li>' +
