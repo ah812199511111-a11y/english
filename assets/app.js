@@ -5,6 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
+  var APPV = '34';
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
@@ -217,9 +218,9 @@
         '<button class="cta" data-act="go" data-href="/review">راجع كلماتك</button></div>';
     }
     app.innerHTML =
-      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div>إنجليزي</div></div><div class="spacer"></div>' +
+      '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🔤</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">HOSSAM TARRAD</div></div><div class="spacer"></div>' +
       '<div class="pill">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
-      '<h1>إنجليزي من الصفر</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
+      '<h1 dir="ltr" style="letter-spacing:.5px">HOSSAM TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
       '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
       '<div class="section"><div class="section-head"><h2>مسارك في ' + esc(a1.code) + '</h2><a href="#/level/' + a1.id + '">التفاصيل</a></div>' + pathHTML(a1.units, a1.id) + '</div>' +
@@ -659,7 +660,7 @@
       g.font = 'bold 92px system-ui, -apple-system, sans-serif';
       g.fillText(name || 'اسمك هنا', W / 2, 470);
       g.font = '38px system-ui, -apple-system, sans-serif';
-      g.fillText('أكمل مستوى ' + lv.code + ' في تطبيق إنجليزي من الصفر', W / 2, 560);
+      g.fillText('أكمل مستوى ' + lv.code + ' في تطبيق HOSSAM TARRAD', W / 2, 560);
       g.font = 'bold 120px system-ui, -apple-system, sans-serif';
       g.fillText(lv.code, W / 2, 730);
       g.font = '34px system-ui, -apple-system, sans-serif';
@@ -671,7 +672,7 @@
       g.direction = 'inherit';
       g.font = '28px system-ui, -apple-system, sans-serif';
       g.fillStyle = 'rgba(255,255,255,.75)';
-      g.fillText('إنجليزي من الصفر — خطوة صغيرة كل يوم', W / 2, H - 130);
+      g.fillText('HOSSAM TARRAD — خطوة صغيرة كل يوم', W / 2, H - 130);
     }
     draw();
     var inp = document.getElementById('certName');
@@ -1168,8 +1169,9 @@
       '<div class="section"><div class="section-head"><h2>التطبيق</h2></div><div class="card"><div style="font-size:13.5px;line-height:1.9">' +
       '<b>تثبيت على الشاشة:</b> من سفاري دوس على زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».<br>' +
       '<b>بياناتك:</b> كل تقدمك محفوظ على الجهاز نفسه (مش على سيرفر).</div></div></div>' +
+      '<div class="section"><div class="section-head"><h2>بدون نت</h2></div><div class="card"><div id="offLine" style="font-size:13.5px;line-height:1.9">' + offlineText() + '</div></div></div>' +
       '<div class="section"><button class="btn btn-ghost" style="color:#b91c1c" data-act="reset">امسح كل التقدم</button></div>' +
-      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px">إنجليزي · نسخة 1.0 · A1</div></div>';
+      '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">HOSSAM TARRAD · v1.0 · ' + APPV + '</div></div>';
     var sel = document.getElementById('voiceSel');
     if (sel) sel.onchange = function () { S.settings.voice = sel.value; save(); toast('تم'); };
   }
@@ -1304,8 +1306,10 @@
     }
     if (act === 'cmp-share') {
       var link = compareLink();
+      var off = (typeof navigator.onLine === 'boolean' && !navigator.onLine);
+      var okMsg = off ? 'اللينك اتنسخ ✅ بس محتاج نت عشان تبعته' : 'اتنسخ اللينك ✅ ابعته لصاحبك';
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); toast('اتنسخ اللينك ✅ ابعته لصاحبك'); }
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); toast(okMsg); }
         else { window.prompt('انسخ اللينك ده وابعته:', link); }
       } catch (e) { window.prompt('انسخ اللينك ده وابعته:', link); }
       return;
@@ -1441,7 +1445,7 @@
   function onboarding() {
     var d = document.createElement('div');
     d.className = 'sheet-wrap';
-    d.innerHTML = '<div class="logo">\u{1F524}</div><h1>\u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0645\u0646 \u0627\u0644\u0635\u0641\u0631</h1>' +
+    d.innerHTML = '<div class="logo">\u{1F524}</div><h1 dir="ltr" style="letter-spacing:.6px">HOSSAM TARRAD</h1>' +
       '<p>\u0645\u0646 \u0623\u0648\u0644 \u062d\u0631\u0641 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0643\u0644\u0645. \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643.</p>' +
       '<ul><li><b>\u{1F3A7}</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
       '<li><b>\u{1F9E9}</b><div>\u0642\u0648\u0627\u0639\u062f \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0648\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0642\u0635\u064a\u0631\u0629</div></li>' +
@@ -1451,10 +1455,43 @@
     document.getElementById('obBtn').onclick = function () { try { localStorage.setItem('engli.onboarded', '1'); } catch (e) { } d.remove(); };
   }
 
+  /* ---------------- offline ---------------- */
+  function swState() {
+    if (!('serviceWorker' in navigator)) return 'none';
+    if (navigator.serviceWorker.controller) return 'ready';
+    try { if (localStorage.getItem('engli.offline') === '1') return 'ready'; } catch (e) { }
+    return 'pending';
+  }
+  function offlineText() {
+    var s = swState();
+    if (s === 'none') return 'المتصفح ده مش بيدعم التشغيل بدون نت. كل حاجة بتشتغل وانت متصل، وتقدمك محفوظ برضه.';
+    if (s === 'ready') return '<b>جاهز ✓</b> الدروس والقصص والحوارات والاختبارات كلها محفوظة على جهازك، وبتشتغل من غير نت.<br><b>الصوت</b> بيطلع من صوت الجهاز نفسه، فمحتاج أصوات إنجليزي متحملة على الآيفون (إعدادات ← إمكانية الوصول ← المحتوى المنطوق ← الأصوات).<br><b>ملاحظة:</b> لو مسحت بيانات المواقع من سفاري، التطبيق بيرجع يحتاج نت مرة واحدة عشان ينزّل نفسه تاني.';
+    return 'لسه بيتجهّز… سيب التطبيق مفتوح ثانية واحدة وانت على النت، وبعدها هيشتغل بدون نت خالص.';
+  }
+  function tellOffline(tries) {
+    if (document.querySelector('.sheet-wrap')) {
+      if ((tries || 0) < 20) setTimeout(function () { tellOffline((tries || 0) + 1); }, 3000);
+      return;
+    }
+    toast('التطبيق بقى يشتغل بدون نت ✓');
+  }
+  function initOffline() {
+    if (!('serviceWorker' in navigator)) return;
+    var first = false;
+    try { first = localStorage.getItem('engli.offline') !== '1'; } catch (e) { }
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      try { localStorage.setItem('engli.offline', '1'); } catch (e) { }
+      var el = document.getElementById('offLine');
+      if (el) el.innerHTML = offlineText();
+      if (first) tellOffline(0);
+    }).catch(function () { });
+  }
+
   /* ---------------- boot ---------------- */
   route();
   try { if (!localStorage.getItem('engli.onboarded')) onboarding(); } catch (e) { }
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
-  }
+  window.addEventListener('load', initOffline);
+  window.addEventListener('online', function () { initOffline(); });
 })();
