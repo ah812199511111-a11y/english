@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '46';
+  var APPV = '47';
   function ico(name, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function markSVG(sz) {
     var r = Math.round(sz * 0.28);
