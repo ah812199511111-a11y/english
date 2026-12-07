@@ -7,14 +7,14 @@
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [] };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [], placement: null, certs: {} };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [] };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [], placement: r.placement || null, certs: r.certs || {} };
       }
     } catch (e) { }
     return defaults();
@@ -129,6 +129,9 @@
     else if (parts[0] === 'settings') renderSettings();
     else if (parts[0] === 'alphabet') renderAlphabet();
     else if (parts[0] === 'dict') renderDict();
+    else if (parts[0] === 'placement') startTest('placement', null);
+    else if (parts[0] === 'test' && parts[1] === 'level' && parts[2]) startTest('level', parts[2]);
+    else if (parts[0] === 'cert' && parts[1]) renderCert(parts[1]);
     else if (parts[0] === 'mistakes') renderMistakes();
     else renderHome();
   }
@@ -192,6 +195,7 @@
       hero +
       '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
       '<div class="section"><div class="section-head"><h2>مسارك في ' + esc(a1.code) + '</h2><a href="#/level/' + a1.id + '">التفاصيل</a></div>' + pathHTML(a1.units, a1.id) + '</div>' +
+      (!S.placement ? '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/placement"><div style="font-weight:700;font-size:14px">🎯 اختبار تحديد المستوى</div><div class="muted" style="font-size:12px;margin-top:4px">5 دقايق ونقولك تبدأ من أنهي مستوى</div></button></div>' : '') +
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
       '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
@@ -221,6 +225,10 @@
       '<div class="section"><div class="card"><div class="row"><div class="grow"><div class="muted" style="font-size:12.5px">تقدمك في المستوى</div><div style="font-weight:800;font-size:20px;margin-top:2px;color:#0f766e">' + s.pct + '%</div></div>' +
       '<div style="text-align:center"><div class="muted" style="font-size:12.5px">خلصت</div><div style="font-weight:800;font-size:20px;margin-top:2px">' + s.done + '/' + s.total + '</div></div></div>' +
       '<div class="bar" style="margin-top:10px"><i style="width:' + s.pct + '%"></i></div></div></div>' +
+      '<div class="section"><div class="row" style="gap:10px">' +
+      '<button class="btn btn-indigo grow" data-act="go" data-href="/test/level/' + l.id + '">اختبار المستوى</button>' +
+      (S.certs[l.id] ? '<button class="btn btn-ghost grow" data-act="go" data-href="/cert/' + l.id + '">شهادتك 🏅</button>' : '') +
+      '</div></div>' +
       '<div class="section">' + pathHTML(l.units || [], l.id) + '</div>' +
       (l.tip ? '' : '') + '</div>';
   }
@@ -501,6 +509,124 @@
     paint();
   }
 
+  /* ---------------- tests: placement, level test, certificate ---------------- */
+  var PLACEMENT = [
+    { q: 'I ___ from Egypt.', options: ['am', 'is', 'are'], answer: 0 },
+    { q: 'She ___ a teacher.', options: ['am', 'is', 'are'], answer: 1 },
+    { q: 'This is ___ apple.', options: ['a', 'an', 'the'], answer: 1 },
+    { q: 'I ___ football yesterday.', options: ['play', 'played', 'playing'], answer: 1 },
+    { q: 'They ___ to the beach last week.', options: ['go', 'went', 'gone'], answer: 1 },
+    { q: 'I ___ help you tomorrow.', options: ['will', 'did', 'was'], answer: 0 },
+    { q: 'Cairo is ___ than Giza.', options: ['big', 'bigger', 'biggest'], answer: 1 },
+    { q: 'Have you ___ been to Turkey?', options: ['ever', 'never', 'yet'], answer: 0 },
+    { q: 'If it rains, I ___ stay at home.', options: ['will', 'would', 'did'], answer: 0 },
+    { q: 'The letter ___ written yesterday.', options: ['is', 'was', 'were'], answer: 1 },
+    { q: 'If I ___ you, I would take the job.', options: ['am', 'was', 'were'], answer: 2 },
+    { q: 'She has worked here ___ 2021.', options: ['for', 'since', 'ago'], answer: 1 }
+  ];
+  var T = null;
+  function levelQuestions(levelId, n) {
+    var lv = level(levelId); if (!lv) return [];
+    var pool = [];
+    (lv.units || []).forEach(function (u) {
+      u.lessons.forEach(function (le) {
+        le.steps.forEach(function (st) {
+          if (st.t === 'choice' || st.t === 'listen') pool.push({ q: st.q, options: st.options.slice(), answer: st.answer });
+          else if (st.t === 'type') pool.push({ q: st.q, options: shuffle([st.answers[0]].concat(pickOtherAnswers(st))), answer: 0 });
+        });
+      });
+    });
+    return shuffle(pool).slice(0, n);
+  }
+  function pickOtherAnswers(st) {
+    var wrong = shuffle(['am', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'have', 'has', 'go', 'went', 'will', 'would', 'the', 'a']);
+    return wrong.filter(function (w) { return w !== st.answers[0]; }).slice(0, 2);
+  }
+  function startTest(kind, levelId) {
+    var qs = kind === 'placement' ? shuffle(PLACEMENT.map(function (q) { return { q: q.q, options: q.options.slice(), answer: q.answer }; })) : levelQuestions(levelId, 10);
+    if (!qs.length) { toast('مفيش أسئلة كفاية'); go('/learn'); return; }
+    T = { kind: kind, levelId: levelId, i: 0, ok: 0, qs: qs };
+    drawTest();
+  }
+  function drawTest() {
+    if (T.i >= T.qs.length) return finishTest();
+    var q = T.qs[T.i], tot = T.qs.length;
+    app.innerHTML = header(T.kind === 'placement' ? 'اختبار تحديد المستوى' : 'اختبار المستوى', 'سؤال ' + (T.i + 1) + ' من ' + tot) +
+      '<div class="section"><div class="qbox"><div class="qtext en" dir="auto">' + esc(q.q) + '</div>' +
+      q.options.map(function (o, i) {
+        return '<button class="opt" data-act="t-opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span class="' + (/^[\x00-\x7F]+$/.test(o) ? 'en' : '') + '">' + esc(o) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div style="margin-top:16px"><button class="btn btn-primary" data-act="t-check">تحقق</button></div>' +
+      '<div class="bar" style="margin-top:16px"><i style="width:' + Math.round(T.i / tot * 100) + '%"></i></div></div>';
+    navEl.innerHTML = '';
+  }
+  function finishTest() {
+    var pct = Math.round(T.ok / T.qs.length * 100);
+    if (T.kind === 'placement') {
+      var lvId = pct >= 80 ? 'b1' : pct >= 60 ? 'a2' : 'a1';
+      var lvCode = (level(lvId) || { code: 'A1' }).code;
+      S.placement = { pct: pct, level: lvId, at: Date.now() }; save();
+      app.innerHTML = header('نتيجتك', 'جاوبت ' + T.ok + ' من ' + T.qs.length + ' صح') +
+        '<div class="done"><div class="big">🎯</div><h2>' + pct + '%</h2>' +
+        '<p class="muted" style="margin-top:6px">مستواك المناسب: <b>' + esc(lvCode) + '</b></p>' +
+        '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/level/' + lvId + '">ابدأ من ' + esc(lvCode) + '</button></div>' +
+        '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/">من الأول (A1)</button></div></div>';
+      navEl.innerHTML = navHTML('/');
+      T = null; return;
+    }
+    var lv = level(T.levelId) || { code: 'A1' };
+    var passed = pct >= 70;
+    if (passed) { S.certs[T.levelId] = { pct: pct, at: Date.now(), name: (S.certs[T.levelId] || {}).name || '' }; save(); }
+    app.innerHTML = header('نتيجة اختبار ' + esc(lv.code), passed ? 'نجحت 🎉' : 'لسه محتاج مراجعة') +
+      '<div class="done"><div class="big">' + (passed ? '🏅' : '📚') + '</div><h2>' + pct + '%</h2>' +
+      '<p class="muted">' + T.ok + ' من ' + T.qs.length + ' صح</p>' +
+      (passed ? '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/cert/' + T.levelId + '">استلم شهادتك</button></div>' : '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/level/' + T.levelId + '">ارجع للمستوى</button></div>') +
+      '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/mistakes">راجع أخطائك</button></div></div>';
+    navEl.innerHTML = navHTML('/');
+    T = null;
+  }
+  function currentCertLevel() { var h = location.hash.replace(/^#/, '').split('/'); return h[2] || 'a1'; }
+  function renderCert(levelId) {
+    var lv = level(levelId) || { code: 'A1' }, c = S.certs[levelId] || { pct: 0, at: Date.now() };
+    var name = c.name || '';
+    app.innerHTML = header('شهادة ' + esc(lv.code), 'اكتب اسمك وخلّي الشهادة باسمك') +
+      '<div class="section"><input id="certName" class="dict-q" placeholder="اسمك زي ما تحب يظهر" value="' + esc(name) + '">' +
+      '<div style="margin-top:12px"><canvas id="certC" width="900" height="1200" style="width:100%;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12)"></canvas></div>' +
+      '<div class="row" style="gap:10px;margin-top:14px"><button class="btn btn-primary grow" data-act="cert-draw">حدّث الشهادة</button>' +
+      '<button class="btn btn-ghost grow" data-act="cert-save">احفظ الصورة</button></div>' +
+      '<div class="muted" style="margin-top:10px;font-size:12.5px">لو مفيش تحميل، دوس مطوّل على الصورة واختار "حفظ في الصور".</div></div>';
+    navEl.innerHTML = navHTML('/progress');
+    function draw() {
+      var cv = document.getElementById('certC'); if (!cv) return;
+      var g = cv.getContext('2d'), W = cv.width, H = cv.height;
+      var grad = g.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#0f766e'); grad.addColorStop(1, '#1e3a8a');
+      g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H);
+      g.fillStyle = grad; g.fillRect(40, 40, W - 80, H - 80);
+      g.fillStyle = '#ffffff';
+      g.font = 'bold 64px system-ui, -apple-system, sans-serif'; g.textAlign = 'center';
+      g.fillText('شهادة إتمام', W / 2, 230);
+      g.font = '34px system-ui, -apple-system, sans-serif';
+      g.fillText('Certificate of Completion', W / 2, 290);
+      g.font = 'bold 92px system-ui, -apple-system, sans-serif';
+      g.fillText(name || 'اسمك هنا', W / 2, 470);
+      g.font = '38px system-ui, -apple-system, sans-serif';
+      g.fillText('أكمل مستوى ' + lv.code + ' في تطبيق إنجليزي من الصفر', W / 2, 560);
+      g.font = 'bold 120px system-ui, -apple-system, sans-serif';
+      g.fillText(lv.code, W / 2, 730);
+      g.font = '34px system-ui, -apple-system, sans-serif';
+      g.fillText('النتيجة: ' + (c.pct || 0) + '%', W / 2, 810);
+      g.fillText(new Date(c.at || Date.now()).toLocaleDateString('ar-EG'), W / 2, 880);
+      g.font = '28px system-ui, -apple-system, sans-serif';
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      g.fillText('إنجليزي من الصفر — خطوة صغيرة كل يوم', W / 2, H - 130);
+    }
+    draw();
+    var inp = document.getElementById('certName');
+    inp.addEventListener('input', function () { name = inp.value; draw(); });
+    app.__certDraw = draw;
+  }
+
   /* ---------------- spaced repetition ---------------- */
   var SRS_STEPS = [1, 3, 7, 14, 30, 60];
   function srsUpdate(en, ok) {
@@ -700,6 +826,30 @@
     if (act === 'rev-next') { R.i = (R.i + 1) % S.words.length; R.flip = false; renderReview(); return; }
     if (act === 'rev-prev') { R.i = (R.i - 1 + S.words.length) % S.words.length; R.flip = false; renderReview(); return; }
     if (act === 'quiz-words') { quizWords(); return; }
+    if (act === 't-opt') {
+      var tb = t.closest('.qbox'); if (!tb) return;
+      tb.querySelectorAll('.opt').forEach(function (b) { b.classList.remove('sel'); });
+      t.classList.add('sel'); return;
+    }
+    if (act === 't-check') {
+      if (!T) return;
+      var sel = document.querySelector('.qbox .opt.sel');
+      if (!sel) { toast('اختار إجابة الأول 🙂'); return; }
+      var q = T.qs[T.i];
+      var right = Number(sel.dataset.i) === q.answer;
+      sel.classList.add(right ? 'ok' : 'bad');
+      if (!right) { var good = document.querySelector('.qbox .opt[data-i="' + q.answer + '"]'); if (good) good.classList.add('ok'); }
+      if (right) T.ok++;
+      setTimeout(function () { T.i++; drawTest(); }, 650);
+      return;
+    }
+    if (act === 'cert-draw') { if (app.__certDraw) app.__certDraw(); var cn = document.getElementById('certName'); if (cn && S.certs[currentCertLevel()]) { S.certs[currentCertLevel()].name = cn.value; save(); } return; }
+    if (act === 'cert-save') {
+      var cv = document.getElementById('certC'); if (!cv) return;
+      var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'certificate-' + currentCertLevel() + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); toast('اتحفظت في التنزيلات');
+      return;
+    }
     if (act === 'dict-close') { closeDict(); return; }
     if (act === 'dict-open') { dictSheet(t.dataset.w); return; }
     if (act === 'dict-save') {

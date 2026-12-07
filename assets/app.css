@@ -297,3 +297,5 @@ table.g td.en{direction:ltr;text-align:right}
 .mrow{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:13px 14px;margin-bottom:9px}
 .mq{font-size:14px;font-weight:600;color:#0f172a;line-height:1.5}
 .ma{font-size:14px;color:#0f766e;font-weight:700;margin-top:4px}
+.opt.ok{background:#dcfce7;border-color:#86efac}
+.opt.bad{background:#fee2e2;border-color:#fca5a5}
