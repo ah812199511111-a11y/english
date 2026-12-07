@@ -557,3 +557,30 @@ html[data-theme="light"]{
 .d5-m-ic{font-size:17px;line-height:1;opacity:.9}
 .d5-m-l{font-size:10.5px;font-weight:700;color:var(--muted)}
 .d5-t-big{margin-bottom:2px}
+
+/* ===================== v45 level screen: direction 5 ===================== */
+.lv-hero{margin:10px 0 14px;border-radius:26px;padding:14px 16px 18px;background:var(--d5hero);color:#fff;box-shadow:var(--d5herosh);position:relative;overflow:hidden}
+.lv-hero:after{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:var(--d5glow);top:-120px;left:-80px}
+.lv-hero-top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.lv-hero-k{font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+.lv-hero-big{font-family:InterX,system-ui,sans-serif;font-weight:800;font-size:clamp(64px,23vw,96px);line-height:.85;letter-spacing:-3px;margin:10px 0 6px;position:relative;z-index:1}
+.lv-hero-bot{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.82);position:relative;z-index:1}
+.lv-pct{font-family:InterX,system-ui,sans-serif;font-weight:800;font-size:15px;color:#fff}
+.lv-seg{display:flex;gap:5px;margin-top:10px;position:relative;z-index:1}
+.lv-seg i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.22)}
+.lv-seg i.on{background:#38bdf8}
+.lv-list{display:flex;flex-direction:column;gap:10px}
+.lv-row{display:flex;align-items:center;gap:12px;text-align:right;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:14px 14px 14px 12px;font-family:inherit;box-shadow:var(--shadow)}
+.lv-num{font-family:InterX,system-ui,sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:-1px;color:var(--muted);opacity:.5;min-width:38px;text-align:center}
+.lv-row-t{display:flex;flex-direction:column;gap:3px}
+.lv-row-h{font-size:14.5px;font-weight:700;line-height:1.25}
+.lv-row-s{font-size:11.5px;color:var(--muted)}
+.lv-row-ic{font-size:15px;opacity:.75;display:flex}
+.lv-row.done .lv-num{color:var(--brand);opacity:1}
+.lv-row.lock{opacity:.55}
+.lv-row.on{background:var(--d5acc);border-color:transparent;color:var(--d5accink);box-shadow:0 14px 30px rgba(56,189,248,.32);transform:rotate(-1.2deg)}
+.lv-row.on .lv-num{color:var(--d5accink);opacity:.85}
+.lv-row.on .lv-row-s{color:rgba(6,34,58,.72)}
+.lv-row.on .lv-row-ic{opacity:1}
+.lv-acts{margin-top:16px}
+.lv-acts-2{display:flex;gap:10px;margin-top:10px}

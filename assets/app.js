@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '44';
+  var APPV = '45';
   function ico(name, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function markSVG(sz) {
     var r = Math.round(sz * 0.28);
@@ -331,18 +331,38 @@
   /* ---------------- level ---------------- */
   function renderLevel(id) {
     var l = level(id); if (!l) return go('/');
-    var s = levelStats(l);
-    app.innerHTML = header(l.code + ' — ' + l.title, l.desc) +
-      '<div class="screen">' +
-      '<div class="section"><div class="card"><div class="row"><div class="grow"><div class="muted" style="font-size:12.5px">تقدمك في المستوى</div><div style="font-weight:800;font-size:20px;margin-top:2px;color:#0369a1">' + s.pct + '%</div></div>' +
-      '<div style="text-align:center"><div class="muted" style="font-size:12.5px">خلصت</div><div style="font-weight:800;font-size:20px;margin-top:2px">' + s.done + '/' + s.total + '</div></div></div>' +
-      '<div class="bar" style="margin-top:10px"><i style="width:' + s.pct + '%"></i></div></div></div>' +
-      '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="btn btn-indigo grow" data-act="go" data-href="/test/level/' + l.id + '">اختبار المستوى</button>' +
+    var s = levelStats(l), units = l.units || [];
+    var cur = 0, found = false;
+    units.forEach(function (u, i) { if (!found && unitPct(u) < 100) { cur = i; found = true; } });
+    if (!found) cur = Math.max(0, units.length - 1);
+    var nl = nextLessonIn(l);
+    var segs = units.map(function (u) { return '<i class="' + (unitPct(u) === 100 ? 'on' : '') + '"></i>'; }).join('');
+
+    var rows = units.map(function (u, i) {
+      var p = unitPct(u), done = p === 100, now = i === cur;
+      var num = ('0' + (i + 1)).slice(-2);
+      return '<button class="lv-row' + (done ? ' done' : '') + (now ? ' on' : '') + (u.locked ? ' lock' : '') + '" data-act="go" data-href="/unit/' + u.id + '">' +
+        '<span class="lv-num">' + num + '</span>' +
+        '<span class="lv-row-t grow"><span class="lv-row-h">' + esc(u.title) + '</span>' +
+        '<span class="lv-row-s">' + (done ? 'خلصت · ' + u.lessons.length + ' دروس' : u.lessons.length + ' دروس · ' + p + '%') + '</span></span>' +
+        '<span class="lv-row-ic">' + (done ? ico('check') : (now ? ico('play') : (u.locked ? ico('lock') : ico('arrow')))) + '</span></button>';
+    }).join('');
+
+    app.innerHTML = '<div class="d5">' +
+      '<div class="lv-hero">' +
+      '<div class="lv-hero-top"><button class="d5-ib" data-act="back" aria-label="رجوع">' + ico('arrow') + '</button>' +
+      '<span class="lv-hero-k">' + esc(l.title) + '</span></div>' +
+      '<div class="lv-hero-big" dir="ltr">' + esc(l.code) + '</div>' +
+      '<div class="lv-hero-bot"><span>' + s.done + ' من ' + s.total + ' دروس</span><span class="lv-pct">' + s.pct + '%</span></div>' +
+      '<div class="lv-seg">' + segs + '</div>' +
+      '</div>' +
+      '<div class="lv-list">' + rows + '</div>' +
+      '<div class="lv-acts">' +
+      (nl ? '<button class="d5-cta" data-act="open-lesson" data-id="' + nl.lesson.id + '">ابدأ الدرس ' + ico('play') + '</button>' : '<button class="d5-cta" data-act="go" data-href="/test/level/' + l.id + '">اختبار المستوى</button>') +
+      '<div class="lv-acts-2">' +
+      '<button class="btn btn-ghost grow" data-act="go" data-href="/test/level/' + l.id + '">اختبار المستوى</button>' +
       (S.certs[l.id] ? '<button class="btn btn-ghost grow" data-act="go" data-href="/cert/' + l.id + '">شهادتك ' + ico('award') + '</button>' : '') +
-      '</div></div>' +
-      '<div class="section">' + pathHTML(l.units || [], l.id) + '</div>' +
-      (l.tip ? '' : '') + '</div>';
+      '</div></div></div>';
   }
 
   /* ---------------- unit ---------------- */
