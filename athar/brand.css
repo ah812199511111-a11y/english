@@ -1,0 +1,39 @@
+@font-face{font-family:'Aref Ruqaa';src:url('fonts/aref-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aref Ruqaa';src:url('fonts/aref-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Amiri';src:url('fonts/amiri-400.woff2') format('woff2');font-weight:400;font-display:swap}
+html[data-ath="1"] .zad[data-theme]{--bg:#fbf0f0;--card:#fffafa;--ink:#2b1f22;--ink2:#6d5459;--accent:#a34a5a;--accent-ink:#ffffff;--soft:#f6dfe1;--line:#eed3d6;background:#fbf0f0;color:#2b1f22;color-scheme:light}
+html[data-ath="1"] body{background:#fbf0f0}
+html[data-ath="1"] .zad-top,html[data-ath="1"] .zad-nav{background:#fbf0f0}
+html[data-ath="1"] .zh-banner{background:linear-gradient(120deg,#6e2f3b,#a34a5a)!important}
+html[data-ath="1"] .zad-kbar i,html[data-ath="1"] .zad-menu .zad-prog.big i{background:#a34a5a}
+
+html[data-ath="2"] .zad[data-theme]{--bg:#f3f4ea;--card:#fffef9;--ink:#242a1c;--ink2:#5f6a4d;--accent:#5f7040;--accent-ink:#ffffff;--soft:#e6e9d3;--line:#d7dcc2;background:#f3f4ea;color:#242a1c;color-scheme:light}
+html[data-ath="2"] body{background:#f3f4ea}
+html[data-ath="2"] .zad-top,html[data-ath="2"] .zad-nav{background:#f3f4ea}
+html[data-ath="2"] .zh-banner{background:linear-gradient(120deg,#3f4b28,#5f7040)!important}
+html[data-ath="2"] .zad-kbar i,html[data-ath="2"] .zad-menu .zad-prog.big i{background:#5f7040}
+
+html[data-ath="3"] .zad[data-theme]{--bg:#17181a;--card:#202225;--ink:#f2ece4;--ink2:#b6ada2;--accent:#c98a4b;--accent-ink:#17181a;--soft:#2a2c30;--line:#3a3d42;background:#17181a;color:#f2ece4;color-scheme:dark}
+html[data-ath="3"] body{background:#17181a}
+html[data-ath="3"] .zad-top,html[data-ath="3"] .zad-nav{background:#17181a}
+html[data-ath="3"] .zh-banner{background:linear-gradient(120deg,#7a4f24,#c98a4b)!important}
+html[data-ath="3"] .zad-kbar i,html[data-ath="3"] .zad-menu .zad-prog.big i{background:#c98a4b}
+
+
+.zad-dedic,.zad-splash-sub{font-family:'Amiri',serif!important;color:#a8863c!important;
+font-size:14.5px!important;line-height:1.85!important;letter-spacing:0!important;opacity:1!important;
+font-weight:400!important;display:block;text-align:center;padding:0 18px}
+.zad-splash-sub{font-size:18px!important;margin-top:6px;padding:0 26px;line-height:2!important}
+.zad-brand b{font-family:'Aref Ruqaa',serif!important}
+.ath-dot{display:inline-block;width:7px;height:7px;border:1px solid #a8863c;transform:rotate(45deg);margin:0 10px;vertical-align:middle;opacity:.9}
+.ath-med{position:relative;width:198px;margin:0 auto}
+.ath-med svg{display:block;width:100%;height:auto;color:var(--accent)}
+.ath-nmwrap{position:absolute;left:0;right:0;top:0;height:75%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ath-med-arch .ath-nmwrap{top:12%%;height:62%}
+.ath-nm{font-family:'Aref Ruqaa',serif;line-height:1;color:var(--accent);font-size:74px;padding-bottom:26px}
+.ath-med-arch .ath-nm{font-size:66px;padding-bottom:8px}
+.ath-sw{display:inline-flex;gap:5px;align-items:center;margin-inline-start:auto;padding:4px 5px;
+border-radius:999px;background:var(--soft);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ath-sw button{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;
+box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);-webkit-tap-highlight-color:transparent}
+.ath-sw button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2px var(--soft),0 0 0 3.2px var(--accent)}
