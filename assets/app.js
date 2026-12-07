@@ -289,7 +289,7 @@
           '<div class="badge ' + badge + '">' + esc(l.code) + '</div>' +
           '<div class="grow"><h3>' + esc(l.title) + '</h3><div class="sub">' + esc(l.desc) + '</div>' +
           (l.ready ? '<div class="bar" style="margin-top:8px"><i style="width:' + st.pct + '%"></i></div><div class="mini">' + st.done + ' من ' + st.total + ' دروس</div>' : '<div class="mini" style="color:#94a3b8">قيد الإعداد</div>') +
-          '</div><div class="chev">' + (l.ready ? '\u2039' : '\u{1F512}') + '</div></button>';
+          '</div><div class="chev">' + (l.ready ? '\u2039' : ico('lock')) + '</div></button>';
       }).join('') + '</div></div>';
   }
 
@@ -1513,10 +1513,10 @@
 
   function burst() {
     var b = document.createElement('div'); b.className = 'burst';
-    var emo = ['\u{1F389}', '\u2b50', '\u2728', '\u{1F38A}', '\u{1F4AB}'];
+    var emo = ['star', 'spark', 'check', 'bolt', 'award'];
     for (var i = 0; i < 18; i++) {
       var sp = document.createElement('span');
-      sp.textContent = emo[i % emo.length];
+      sp.innerHTML = ico(emo[i % emo.length]);
       sp.style.left = (10 + Math.random() * 80) + '%';
       sp.style.top = '58%';
       sp.style.setProperty('--dx', (Math.random() * 240 - 120) + 'px');
@@ -1533,9 +1533,9 @@
     d.innerHTML = '<div class="logo">' + markSVG(88) + '</div><h1 dir="ltr" style="letter-spacing:.6px">H.TARRAD</h1>' +
       '<p class="welcome-en" dir="ltr">Welcome to H.TARRAD</p>' +
       '<p>\u0645\u0646 \u0623\u0648\u0644 \u062d\u0631\u0641 \u0644\u062d\u062f \u0645\u0627 \u062a\u062a\u0643\u0644\u0645. \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0639\u0644\u0649 \u0645\u0648\u0628\u0627\u064a\u0644\u0643.</p>' +
-      '<ul><li><b>\u{1F3A7}</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
-      '<li><b>\u{1F9E9}</b><div>\u0642\u0648\u0627\u0639\u062f \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0648\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0642\u0635\u064a\u0631\u0629</div></li>' +
-      '<li><b>\u{1F525}</b><div>\u062a\u0642\u062f\u0645\u0643 \u0628\u064a\u062a\u062d\u0641\u0638\u060c \u0648\u064a\u0648\u0645\u0643 \u0627\u0644\u0645\u062a\u0648\u0627\u0635\u0644 \u0628\u064a\u0632\u064a\u062f</div></li></ul>' +
+      '<ul><li><b>' + ico('head') + '</b><div>\u0643\u0644 \u0643\u0644\u0645\u0629 \u0628\u0636\u063a\u0637\u0629 \u0648\u0627\u062d\u062f\u0629 \u062a\u0633\u0645\u0639 \u0646\u0637\u0642\u0647\u0627</div></li>' +
+      '<li><b>' + ico('grid') + '</b><div>\u0642\u0648\u0627\u0639\u062f \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0648\u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0642\u0635\u064a\u0631\u0629</div></li>' +
+      '<li><b>' + ico('flame') + '</b><div>\u062a\u0642\u062f\u0645\u0643 \u0628\u064a\u062a\u062d\u0641\u0638\u060c \u0648\u064a\u0648\u0645\u0643 \u0627\u0644\u0645\u062a\u0648\u0627\u0635\u0644 \u0628\u064a\u0632\u064a\u062f</div></li></ul>' +
       '<button class="btn" id="obBtn">\u064a\u0644\u0627 \u0646\u0628\u062f\u0623</button>';
     document.body.appendChild(d);
     document.getElementById('obBtn').onclick = function () { try { localStorage.setItem('engli.onboarded', '1'); } catch (e) { } d.remove(); };
