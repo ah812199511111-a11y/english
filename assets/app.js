@@ -5,7 +5,8 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '42';
+  var APPV = '43';
+  function ico(name, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function markSVG(sz) {
     var r = Math.round(sz * 0.28);
     return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 180 180" style="display:block;border-radius:' + r + 'px" aria-hidden="true">' +
@@ -36,7 +37,7 @@
   function applyFontScale() {
     try { document.documentElement.setAttribute('data-fs', S.settings.fs || 'm'); } catch (e) { }
   }
-  function themeIcon() { return currentTheme() === 'dark' ? '\u2600\ufe0f' : '\u{1F319}'; }
+  function themeIcon() { return ico(currentTheme() === 'dark' ? 'sun' : 'moon'); }
   var app = document.getElementById('app');
   var navEl = document.getElementById('nav');
 
@@ -199,11 +200,11 @@
   window.addEventListener('hashchange', route);
 
   function navHTML(h) {
-    var items = [['/', '🏠', 'الرئيسية'], ['/learn', '📚', 'المستويات'], ['/review', '🔁', 'المراجعة'], ['/progress', '📈', 'تقدمي']];
+    var items = [['/', 'home', 'الرئيسية'], ['/learn', 'grid', 'المستويات'], ['/review', 'cards', 'المراجعة'], ['/progress', 'chart', 'تقدمي']];
     var active = h === '/' ? '/' : '/' + h.split('/')[1];
     return '<div class="nav"><div class="nav-in">' + items.map(function (it) {
       var cls = (it[0] === '/' ? h === '/' : active === it[0]) ? 'active' : '';
-      return '<a href="#' + it[0] + '" class="' + cls + '"><span class="i">' + it[1] + '</span><span>' + it[2] + '</span></a>';
+      return '<a href="#' + it[0] + '" class="' + cls + '"><span class="i">' + ico(it[1]) + '</span><span>' + it[2] + '</span></a>';
     }).join('') + '</div></div>';
   }
 
@@ -232,9 +233,9 @@
     return '<div class="path">' + units.map(function (u, i) {
       var p = unitPct(u), done = p === 100;
       return '<button class="node ' + (done ? 'done' : '') + '" data-act="go" data-href="/unit/' + u.id + '">' +
-        '<div class="bub" style="--p:' + p + '"><i>' + (u.icon || '📘') + '</i></div>' +
+        '<div class="bub" style="--p:' + p + '"><i>' + ico('book') + '</i></div>' +
         '<div class="node-t grow"><h3 dir="auto">' + esc(u.title) + '</h3><div class="sub">' + u.lessons.length + ' دروس · ' + (done ? 'خلصت' : p + '%') + '</div></div>' +
-        '<div class="go-ic">' + (done ? '✓' : '‹') + '</div></button>';
+        '<div class="go-ic">' + (done ? '' : '‹') + '</div></button>';
     }).join('') + '</div>';
   }
   function renderHome() {
@@ -245,37 +246,37 @@
         '<div class="ring-w">' + ringSVG(st.pct, 78, 7, '#fff') + '<b>' + st.pct + '%</b></div></div>' +
         '<button class="cta" data-act="open-lesson" data-id="' + nl.lesson.id + '">نبدأ ▶</button></div>';
     } else {
-      hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">خلّصت المستوى الأول</div><div class="t">A1 كامل ✅</div><div class="d">راجع كلماتك، والمستوى الجاي جاي</div></div>' +
+      hero = '<div class="hero"><div class="hero2"><div class="grow"><div class="k">خلّصت المستوى الأول</div><div class="t">A1 كامل</div><div class="d">راجع كلماتك، والمستوى الجاي جاي</div></div>' +
         '<div class="ring-w">' + ringSVG(100, 78, 7, '#fff') + '<b>100%</b></div></div>' +
         '<button class="cta" data-act="go" data-href="/review">راجع كلماتك</button></div>';
     }
     app.innerHTML =
       '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">' + markSVG(34) + '</div><div dir="ltr" style="font-weight:800;letter-spacing:.4px">H.TARRAD</div></div><div class="spacer"></div>' +
       '<button class="icon-btn" data-act="theme-toggle" aria-label="الوضع الليلي أو النهاري">' + themeIcon() + '</button>' +
-      '<button class="icon-btn" style="margin-inline-start:6px" data-act="go" data-href="/settings" aria-label="الإعدادات">⚙️</button>' +
-      '<div class="pill" style="margin-inline-start:8px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
+      '<button class="icon-btn" style="margin-inline-start:6px" data-act="go" data-href="/settings" aria-label="الإعدادات">' + ico('gear') + '</button>' +
+      '<div class="pill" style="margin-inline-start:8px">' + ico('flame') + ' ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">' + ico('bolt') + ' ' + S.xp + '</div></div>' +
       '<h1 dir="ltr" style="letter-spacing:.5px">H.TARRAD</h1><p>خطوة صغيرة كل يوم، وبعد شهور هتتكلم</p></div>' +
       hero +
       '<div class="section" style="padding-inline:0"><div class="section-head" style="padding-inline:16px"><h2>المستويات</h2><span class="muted">' + C.levels.length + ' مستويات</span></div>' + levelChips(a1.id) + '</div>' +
       '<div class="section"><div class="section-head"><h2>مسارك في ' + esc(a1.code) + '</h2><a href="#/level/' + a1.id + '">التفاصيل</a></div>' + pathHTML(a1.units, a1.id) + '</div>' +
-      (!S.placement ? '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/placement"><div style="font-weight:700;font-size:14px">🎯 اختبار تحديد المستوى</div><div class="muted" style="font-size:12px;margin-top:4px">5 دقايق ونقولك تبدأ من أنهي مستوى</div></button></div>' : '') +
+      (!S.placement ? '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/placement"><div style="font-weight:700;font-size:14px">' + ico('target') + ' اختبار تحديد المستوى</div><div class="muted" style="font-size:12px;margin-top:4px">5 دقايق ونقولك تبدأ من أنهي مستوى</div></button></div>' : '') +
       '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">🔡</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">🗂️</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">📈</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">📖</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">🗣️</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/alphabet"><div style="font-size:24px">' + ico('dict') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">الحروف والأصوات</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/review"><div style="font-size:24px">' + ico('cards') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي (' + S.words.length + ')</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/progress"><div style="font-size:24px">' + ico('chart') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">تقدمي</div></button></div></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/stories"><div style="font-size:22px">' + ico('book') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">قصص قصيرة</div><div class="muted" style="font-size:11.5px;margin-top:2px">اقرأ على مستواك، ودوس على أي كلمة تترجمها</div></button></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/dialogues"><div style="font-size:22px">' + ico('spk') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">محادثات مواقف</div><div class="muted" style="font-size:11.5px;margin-top:2px">مطعم، دكتور، مطار، تليفون — واسمعها</div></button></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">🗓️</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">⚡</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">🎬</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>' +
-      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">🎧</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/plan"><div style="font-size:22px">' + ico('cal') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">خطة الـ20 دقيقة</div><div class="muted" style="font-size:11px;margin-top:2px">أربع خطوات صغيرة</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/challenge"><div style="font-size:22px">' + ico('bolt') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي اليوم</div><div class="muted" style="font-size:11px;margin-top:2px">خمس كلمات في دقيقة</div></button></div></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/interests"><div style="font-size:22px">' + ico('play') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلمات مجالك</div><div class="muted" style="font-size:11.5px;margin-top:2px">مونتاج، تصوير، وسوشيال ميديا</div></button></div>' +
+      '<div class="section"><button class="card" style="width:100%;text-align:center" data-act="go" data-href="/podcast"><div style="font-size:22px">' + ico('head') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">بودكاست اليوم</div><div class="muted" style="font-size:11.5px;margin-top:2px">٣ دقايق سماع — قصة وكلمات</div></button></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mywords"><div style="font-size:22px">📝</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي أنا</div><div class="muted" style="font-size:11px;margin-top:2px">ضيف أي كلمة</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/compare"><div style="font-size:22px">🤝</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي صاحبك</div><div class="muted" style="font-size:11px;margin-top:2px">لينك للمقارنة</div></button></div></div>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mywords"><div style="font-size:22px">' + ico('pen') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">كلماتي أنا</div><div class="muted" style="font-size:11px;margin-top:2px">ضيف أي كلمة</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/compare"><div style="font-size:22px">' + ico('users') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">تحدي صاحبك</div><div class="muted" style="font-size:11px;margin-top:2px">لينك للمقارنة</div></button></div></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/speak"><div style="font-size:22px">🎙️</div><div style="font-weight:700;font-size:13px;margin-top:4px">تدريب النطق</div><div class="muted" style="font-size:11px;margin-top:2px">اسمع وسجّل وقارن</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/kids"><div style="font-size:22px">🧸</div><div style="font-weight:700;font-size:13px;margin-top:4px">وضع الأطفال</div><div class="muted" style="font-size:11px;margin-top:2px">دروس كبيرة وبسيطة</div></button></div></div>';
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/speak"><div style="font-size:22px">' + ico('mic') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">تدريب النطق</div><div class="muted" style="font-size:11px;margin-top:2px">اسمع وسجّل وقارن</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/kids"><div style="font-size:22px">' + ico('star') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">وضع الأطفال</div><div class="muted" style="font-size:11px;margin-top:2px">دروس كبيرة وبسيطة</div></button></div></div>';
   }
 
 
@@ -303,7 +304,7 @@
       '<div class="bar" style="margin-top:10px"><i style="width:' + s.pct + '%"></i></div></div></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
       '<button class="btn btn-indigo grow" data-act="go" data-href="/test/level/' + l.id + '">اختبار المستوى</button>' +
-      (S.certs[l.id] ? '<button class="btn btn-ghost grow" data-act="go" data-href="/cert/' + l.id + '">شهادتك 🏅</button>' : '') +
+      (S.certs[l.id] ? '<button class="btn btn-ghost grow" data-act="go" data-href="/cert/' + l.id + '">شهادتك ' + ico('award') + '</button>' : '') +
       '</div></div>' +
       '<div class="section">' + pathHTML(l.units || [], l.id) + '</div>' +
       (l.tip ? '' : '') + '</div>';
@@ -318,7 +319,7 @@
         var done = isDone(le.id), isQuiz = !!le.quiz;
         var sc = S.lessons[le.id] && S.lessons[le.id].score;
         return '<button class="lesson-row ' + (done ? 'done' : '') + ' ' + (isQuiz ? 'quiz' : '') + '" data-act="open-lesson" data-id="' + le.id + '">' +
-          '<div class="num">' + (done ? '✓' : (isQuiz ? '★' : (i + 1))) + '</div>' +
+          '<div class="num">' + (done ? '' : (isQuiz ? '' + ico('star') + '' : (i + 1))) + '</div>' +
           '<div class="grow"><h3 dir="auto">' + esc(le.title) + '</h3><div class="sub">' + esc(le.sub || '') + (done && sc ? ' · ' + sc + '%' : '') + '</div></div>' +
           '<div class="chev">‹</div></button>';
       }).join('') + '</div>' +
@@ -328,8 +329,8 @@
 
   function header(title, sub) {
     return '<div class="topbar"><div class="topbar-row"><button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="back" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><div class="spacer"></div>' +
-      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/settings" aria-label="الإعدادات">⚙️</button>' +
-      '<div class="pill" style="margin-inline-start:6px">🔥 ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">⚡ ' + S.xp + '</div></div>' +
+      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/settings" aria-label="الإعدادات">' + ico('gear') + '</button>' +
+      '<div class="pill" style="margin-inline-start:6px">' + ico('flame') + ' ' + (S.streak.n || 0) + '</div><div class="pill" style="margin-inline-start:6px">' + ico('bolt') + ' ' + S.xp + '</div></div>' +
       '<h1 style="margin-top:10px">' + esc(title) + '</h1><p>' + esc(sub || '') + '</p></div>';
   }
 
@@ -346,9 +347,9 @@
     var pct = Math.round(P.i / total * 100);
     app.innerHTML =
       '<div class="player"><div class="pbar-wrap"><div class="pbar-top">' +
-      '<button class="icon-btn" data-act="exit">✕</button>' +
+      '<button class="icon-btn" data-act="exit">' + ico('x') + '</button>' +
       '<div class="grow"><div class="t truncate" dir="auto">' + esc(f.lesson.title) + '</div><div class="s">' + esc(f.unit.title) + ' · ' + (P.i + 1) + ' من ' + total + '</div></div>' +
-      '<div class="pill" style="background:#fff7ed;color:#c2410c">⚡ ' + S.xp + '</div></div>' +
+      '<div class="pill" style="background:#fff7ed;color:#c2410c">' + ico('bolt') + ' ' + S.xp + '</div></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
       '<div class="pscroll" id="pscroll"><div class="step" id="step"></div></div>' +
       '<div class="pfoot"><div class="inner"><button class="btn btn-primary" id="nextBtn">' + (isEx(step) ? 'تحقق' : 'التالي') + '</button></div></div></div>';
@@ -363,7 +364,7 @@
     btn.onclick = function () {
       if (isExercise && !P.checked) {
         var r = P.check ? P.check() : { ok: false };
-        if (r && r.ready === false) { toast('جاوب الأول 🙂'); return; }
+        if (r && r.ready === false) { toast('جاوب الأول '); return; }
         P.checked = true;
         var rec = P.per[P.i] || (P.per[P.i] = { tries: 0 });
         rec.tries++;
@@ -385,34 +386,34 @@
     if (step.t === 'note') {
       h = '<h2>' + esc(step.title) + '</h2>' + (step.lead ? '<div class="lead">' + esc(step.lead) + '</div>' : '') + '<div class="rich">' + step.html + '</div>';
     } else if (step.t === 'vocab') {
-      h = '<h2>' + esc(step.title || 'كلمات جديدة') + '</h2><div class="lead">دوس على 🔊 تسمع النطق، وعلى ★ تحفظ الكلمة للمراجعة</div>' +
+      h = '<h2>' + esc(step.title || 'كلمات جديدة') + '</h2><div class="lead">دوس على ' + ico('spk') + ' تسمع النطق، وعلى ' + ico('star') + ' تحفظ الكلمة للمراجعة</div>' +
         step.items.map(function (it, i) {
           var saved = S.words.some(function (w) { return w.en === it.en; });
-          return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(it.en) + '">🔊</button>' +
+          return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(it.en) + '">' + ico('spk') + '</button>' +
             '<div class="grow"><div class="w en">' + esc(it.en) + '</div><div class="ar">' + esc(it.ar) + '</div>' +
             (it.ex ? '<div class="ex"><span class="en">' + esc(it.ex) + '</span><br><span style="color:#94a3b8">' + esc(it.exAr || '') + '</span></div>' : '') +
-            '</div><button class="star ' + (saved ? 'on' : '') + '" data-act="word" data-en="' + esc(it.en) + '" data-ar="' + esc(it.ar) + '" data-ex="' + esc(it.ex || '') + '">★</button></div>';
+            '</div><button class="star ' + (saved ? 'on' : '') + '" data-act="word" data-en="' + esc(it.en) + '" data-ar="' + esc(it.ar) + '" data-ex="' + esc(it.ex || '') + '">' + ico('star') + '</button></div>';
         }).join('');
     } else if (step.t === 'grammar') {
       h = '<h2>' + esc(step.title) + '</h2><div class="rich">' + step.html + '</div>' +
         (step.table ? '<table class="g" style="margin-top:12px"><tr>' + step.table.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>' +
           step.table.rows.map(function (r) { return '<tr>' + r.map(function (c, ci) { return '<td' + (ci === 0 ? ' class="en"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '') +
         (step.examples ? '<div style="margin-top:12px">' + step.examples.map(function (e) {
-          return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(e.en) + '">🔊</button><div class="grow"><div class="en" style="font-weight:600;font-size:14.5px">' + esc(e.en) + '</div><div class="ar" style="font-size:12.5px;color:#64748b">' + esc(e.ar) + '</div></div></div>';
+          return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(e.en) + '">' + ico('spk') + '</button><div class="grow"><div class="en" style="font-weight:600;font-size:14.5px">' + esc(e.en) + '</div><div class="ar" style="font-size:12.5px;color:#64748b">' + esc(e.ar) + '</div></div></div>';
         }).join('') + '</div>' : '');
     } else if (step.t === 'dialogue') {
       h = '<h2>' + esc(step.title || 'حوار') + '</h2><div class="lead">اسمع الحوار كله وبعدين اقرأه</div>' +
-        '<button class="btn btn-indigo" style="margin-bottom:12px" data-act="say-all" data-lines="' + esc(step.lines.map(function (l) { return l.en; }).join('|')) + '">🔊 اسمع الحوار كامل</button>' +
+        '<button class="btn btn-indigo" style="margin-bottom:12px" data-act="say-all" data-lines="' + esc(step.lines.map(function (l) { return l.en; }).join('|')) + '">' + ico('spk') + ' اسمع الحوار كامل</button>' +
         '<div class="dlg">' + step.lines.map(function (l) {
           return '<div class="line"><div class="who">' + esc(l.s) + '</div><div class="grow"><div class="en2 en">' + esc(l.en) + '</div><div class="ar2">' + esc(l.ar) + '</div></div>' +
-            '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">🔊</button></div>';
+            '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">' + ico('spk') + '</button></div>';
         }).join('') + '</div>';
     } else if (step.t === 'choice' || step.t === 'listen') {
       var opts = step.options.map(function (o, i) { return { text: o, i: i }; });
       if (step.shuffle !== false) opts = shuffle(opts);
       P.choice = null;
       h = '<h2>' + (step.t === 'listen' ? 'اسمع واختار' : 'اختار الإجابة الصح') + '</h2>' +
-        (step.t === 'listen' ? '<div style="text-align:center;margin:10px 0 4px"><button class="speak" style="width:74px;height:74px;border-radius:24px;font-size:32px" data-act="say" data-text="' + esc(step.audio) + '">🔊</button><div class="muted" style="margin-top:8px">دوس تسمع تاني</div></div>' : '') +
+        (step.t === 'listen' ? '<div style="text-align:center;margin:10px 0 4px"><button class="speak" style="width:74px;height:74px;border-radius:24px;font-size:32px" data-act="say" data-text="' + esc(step.audio) + '">' + ico('spk') + '</button><div class="muted" style="margin-top:8px">دوس تسمع تاني</div></div>' : '') +
         '<div class="qbox"><div class="qtext ' + (step.t === 'choice' && /[a-zA-Z]/.test(step.q) && !/[\u0600-\u06FF]/.test(step.q) ? 'en' : '') + '">' + esc(step.q) + '</div>' +
         (step.qar ? '<div class="muted" style="margin-bottom:4px">' + esc(step.qar) + '</div>' : '') +
         opts.map(function (o) {
@@ -433,7 +434,7 @@
       var answers = step.answers || [step.answer];
       h = '<h2>اكتب بالإنجليزي</h2><div class="qbox"><div class="qtext">' + esc(step.q) + '</div>' +
         (step.qar ? '<div class="muted">' + esc(step.qar) + '</div>' : '') +
-        (step.hint ? '<div class="muted" style="margin-top:6px">💡 ' + esc(step.hint) + '</div>' : '') +
+        (step.hint ? '<div class="muted" style="margin-top:6px">' + ico('bulb') + ' ' + esc(step.hint) + '</div>' : '') +
         '<input class="type-in" id="typeIn" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="type here…"></div>';
       P.check = function () {
         var inp = box.querySelector('#typeIn');
@@ -478,7 +479,7 @@
     var old = box.querySelector('.fb'); if (old) old.remove();
     var d = document.createElement('div');
     d.className = 'fb ' + (r.ok ? 'ok' : 'no');
-    d.innerHTML = '<div>' + (r.ok ? '✅' : '❌') + '</div><div><div>' + (r.ok ? 'صح! برافو' : 'مش دقيق') + '</div>' +
+    d.innerHTML = '<div>' + (r.ok ? ico('check') : ico('x')) + '</div><div><div>' + (r.ok ? 'صح! برافو' : 'مش دقيق') + '</div>' +
       (r.why ? '<div class="why">' + esc(r.why) + '</div>' : '') + '</div>';
     box.appendChild(d);
   }
@@ -502,11 +503,11 @@
     save();
     var f = P.f;
     var nl = nextUpFrom(f.level, id);
-    app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🎉</div><div>تمام!</div></div><div class="spacer"></div><div class="pill">🔥 ' + S.streak.n + '</div></div></div>' +
-      '<div class="done"><div class="big">🎉</div><h2>خلّصت الدرس</h2><p class="muted">' + esc(lesson.title) + '</p>' +
-      '<div class="xp">⚡ +' + xp + ' XP</div>' +
+    app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">' + ico('check') + '</div><div>تمام!</div></div><div class="spacer"></div><div class="pill">' + ico('flame') + ' ' + S.streak.n + '</div></div></div>' +
+      '<div class="done"><div class="big">' + ico('check') + '</div><h2>خلّصت الدرس</h2><p class="muted">' + esc(lesson.title) + '</p>' +
+      '<div class="xp">' + ico('bolt') + ' +' + xp + ' XP</div>' +
       '<div class="stats3"><div><b>' + score + '%</b><span>دقة الإجابات</span></div><div><b>' + (P.per && exIds.filter(function (i) { return P.per[i]; }).length) + '/' + exIds.length + '</b><span>تمارين</span></div><div><b>' + S.streak.n + '</b><span>يوم متواصل</span></div></div>' +
-      '<div style="margin-top:22px">' + (nl ? '<button class="btn btn-primary" data-act="open-lesson" data-id="' + nl.lesson.id + '">الدرس الجاي: ' + esc(nl.lesson.title) + '</button>' : '<button class="btn btn-primary" data-act="go" data-href="/learn">خلصت كل دروس ' + esc(f.level.code) + ' ✅</button>') + '</div>' +
+      '<div style="margin-top:22px">' + (nl ? '<button class="btn btn-primary" data-act="open-lesson" data-id="' + nl.lesson.id + '">الدرس الجاي: ' + esc(nl.lesson.title) + '</button>' : '<button class="btn btn-primary" data-act="go" data-href="/learn">خلصت كل دروس ' + esc(f.level.code) + ' </button>') + '</div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/unit/' + f.unit.id + '">رجوع للوحدة</button></div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="open-lesson" data-id="' + id + '">أعد الدرس</button></div></div>';
     navEl.innerHTML = navHTML('/');
@@ -558,12 +559,12 @@
     var el = document.createElement('div');
     el.id = 'dsheet'; el.className = 'dsheet';
     el.innerHTML = '<div class="dsheet-in"><div class="ds-head"><div class="ds-w en" dir="ltr">' + esc(word) + '</div>' +
-      '<button class="icon-btn" data-act="dict-close">✕</button></div>' +
+      '<button class="icon-btn" data-act="dict-close">' + ico('x') + '</button></div>' +
       '<div class="ds-ar">' + (d ? esc(d.ar) : 'الكلمة دي مش في القاموس لسه، بس تقدر تسمعها وتحفظها') + '</div>' +
       (d && d.ex ? '<div class="ds-ex en" dir="ltr">' + esc(d.ex) + '</div>' : '') +
       '<div class="row" style="gap:10px;margin-top:14px">' +
-      '<button class="btn btn-primary grow" data-act="say" data-text="' + esc(word) + '">🔊 اسمعها</button>' +
-      '<button class="btn btn-ghost grow" data-act="dict-save" data-en="' + esc(d ? d.en : word) + '" data-ar="' + esc(d ? d.ar : '') + '">★ احفظها</button>' +
+      '<button class="btn btn-primary grow" data-act="say" data-text="' + esc(word) + '">' + ico('spk') + ' اسمعها</button>' +
+      '<button class="btn btn-ghost grow" data-act="dict-save" data-en="' + esc(d ? d.en : word) + '" data-ar="' + esc(d ? d.ar : '') + '">' + ico('star') + ' احفظها</button>' +
       '</div></div>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add('show'); });
@@ -633,7 +634,7 @@
     var q = T.qs[T.i], tot = T.qs.length;
     app.innerHTML = header(T.kind === 'placement' ? 'اختبار تحديد المستوى' : 'اختبار المستوى', 'سؤال ' + (T.i + 1) + ' من ' + tot) +
       '<div class="section"><div class="qbox"><div class="qtext en" dir="auto">' + esc(q.q) + '</div>' +
-      (q.audio ? '<div style="text-align:center;margin:4px 0 12px"><button class="speak" style="width:70px;height:70px;border-radius:22px;font-size:30px" data-act="say" data-text="' + esc(q.audio) + '">🔊</button><div class="muted" style="margin-top:6px">دوس تسمع تاني</div></div>' : '') +
+      (q.audio ? '<div style="text-align:center;margin:4px 0 12px"><button class="speak" style="width:70px;height:70px;border-radius:22px;font-size:30px" data-act="say" data-text="' + esc(q.audio) + '">' + ico('spk') + '</button><div class="muted" style="margin-top:6px">دوس تسمع تاني</div></div>' : '') +
       q.options.map(function (o, i) {
         return '<button class="opt" data-act="t-opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span class="' + (/^[\x00-\x7F]+$/.test(o) ? 'en' : '') + '">' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
@@ -652,7 +653,7 @@
       var lvCode = (level(lvId) || { code: 'A1' }).code;
       S.placement = { pct: pct, level: lvId, at: Date.now() }; save();
       app.innerHTML = header('نتيجتك', 'جاوبت ' + T.ok + ' من ' + T.qs.length + ' صح') +
-        '<div class="done"><div class="big">🎯</div><h2>' + pct + '%</h2>' +
+        '<div class="done"><div class="big">' + ico('target') + '</div><h2>' + pct + '%</h2>' +
         '<p class="muted" style="margin-top:6px">مستواك المناسب: <b>' + esc(lvCode) + '</b></p>' +
         '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/level/' + lvId + '">ابدأ من ' + esc(lvCode) + '</button></div>' +
         '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/">من الأول (A1)</button></div></div>';
@@ -663,7 +664,7 @@
     var passed = pct >= 70;
     if (passed) { S.certs[T.levelId] = { pct: pct, at: Date.now(), name: (S.certs[T.levelId] || {}).name || '' }; save(); }
     app.innerHTML = header('نتيجة اختبار ' + esc(lv.code), passed ? 'نجحت' : 'لسه محتاج مراجعة') +
-      '<div class="done"><div class="big">' + (passed ? '🏅' : '📚') + '</div><h2>' + pct + '%</h2>' +
+      '<div class="done"><div class="big">' + (passed ? ico('award') : ico('book')) + '</div><h2>' + pct + '%</h2>' +
       '<p class="muted">' + T.ok + ' من ' + T.qs.length + ' صح</p>' +
       (passed ? '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/cert/' + T.levelId + '">استلم شهادتك</button></div>' : '<div style="margin-top:20px"><button class="btn btn-primary" data-act="go" data-href="/level/' + T.levelId + '">ارجع للمستوى</button></div>') +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/mistakes">راجع أخطائك</button></div></div>';
@@ -751,7 +752,7 @@
             return '<button class="card" style="width:100%;text-align:right;margin-bottom:10px" data-act="go" data-href="/story/' + s.id + '">' +
               '<div class="row" style="gap:12px;align-items:center"><div style="font-size:26px">' + s.cover + '</div>' +
               '<div class="grow"><div style="font-weight:700;font-size:14.5px" dir="auto">' + esc(s.title) + '</div>' +
-              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(s.titleAr) + ' · ' + s.min + ' دقايق' + (done ? ' · ✅ خلصتها' : '') + '</div></div>' +
+              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(s.titleAr) + ' · ' + s.min + ' دقايق' + (done ? ' · ' + ico('check') + ' خلصتها' : '') + '</div></div>' +
               '<div class="chev">\u2039</div></div></button>';
           }).join('');
       }).join('') + '</div>';
@@ -762,10 +763,10 @@
     SP = { id: id, a: {} };
     var done = S.stories[id];
     app.innerHTML = header(s.title, s.titleAr + ' · ' + s.min + ' دقايق · مستوى ' + String(s.level).toUpperCase()) +
-      '<div class="section"><button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(s.lines.map(function (l) { return l.en; }).join('|')) + '">🔊 اسمع القصة كاملة</button>' +
+      '<div class="section"><button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(s.lines.map(function (l) { return l.en; }).join('|')) + '">' + ico('spk') + ' اسمع القصة كاملة</button>' +
       '<div class="dlg" style="margin-top:14px">' + s.lines.map(function (l) {
         return '<div class="line"><div class="grow"><div class="en2 en" dir="ltr">' + esc(l.en) + '</div><div class="ar2">' + esc(l.ar) + '</div></div>' +
-          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">🔊</button></div>';
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">' + ico('spk') + '</button></div>';
       }).join('') + '</div>' +
       '<div class="muted" style="margin-top:10px;font-size:12.5px">دوس على أي كلمة إنجليزي وهتطلعلك معناها في نفس المكان</div></div>' +
       '<div class="section"><div class="section-head"><h2>اختبر فهمك</h2><span class="muted">' + s.qs.length + ' أسئلة</span></div>' +
@@ -776,7 +777,7 @@
           }).join('') + '</div>';
       }).join('') +
       '<button class="btn btn-primary" data-act="story-check" style="width:100%">تحقق من إجاباتي</button>' +
-      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت القصة دي قبل كده ✅</div>' : '') +
+      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت القصة دي قبل كده</div>' : '') +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/stories" style="width:100%">كل القصص</button></div></div>';
   }
 
@@ -795,7 +796,7 @@
             return '<button class="card" style="width:100%;text-align:right;margin-bottom:10px" data-act="go" data-href="/dialogue/' + d.id + '">' +
               '<div class="row" style="gap:12px;align-items:center"><div style="font-size:26px">' + d.cover + '</div>' +
               '<div class="grow"><div style="font-weight:700;font-size:14.5px" dir="auto">' + esc(d.title) + '</div>' +
-              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(d.titleAr) + ' · ' + d.min + ' دقايق' + (done ? ' · ✅ خلصتها' : '') + '</div></div>' +
+              '<div class="muted" style="font-size:12px;margin-top:2px">' + esc(d.titleAr) + ' · ' + d.min + ' دقايق' + (done ? ' · ' + ico('check') + ' خلصتها' : '') + '</div></div>' +
               '<div class="chev">\u2039</div></div></button>';
           }).join('');
       }).join('') + '</div>';
@@ -807,14 +808,14 @@
     var done = S.dialogues[id];
     app.innerHTML = header(d.title, d.titleAr + ' · ' + d.min + ' دقايق · مستوى ' + String(d.level).toUpperCase()) +
       '<div class="section"><div class="muted" style="font-size:13px;margin-bottom:10px">' + esc(d.intro) + '</div>' +
-      '<button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(d.lines.map(function (l) { return l[1]; }).join('|')) + '">🔊 اسمع الحوار كامل</button>' +
+      '<button class="btn btn-indigo" style="width:100%" data-act="say-all" data-lines="' + esc(d.lines.map(function (l) { return l[1]; }).join('|')) + '">' + ico('spk') + ' اسمع الحوار كامل</button>' +
       '<div class="dlg" style="margin-top:14px">' + d.lines.map(function (l) {
         return '<div class="line"><div class="who">' + esc(l[0]) + '</div><div class="grow"><div class="en2 en" dir="ltr">' + esc(l[1]) + '</div><div class="ar2">' + esc(l[2]) + '</div></div>' +
-          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l[1]) + '">🔊</button></div>';
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l[1]) + '">' + ico('spk') + '</button></div>';
       }).join('') + '</div></div>' +
       '<div class="section"><div class="section-head"><h2>جمل تفيدك</h2><span class="muted">' + d.phrases.length + '</span></div>' +
       d.phrases.map(function (ph) {
-        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">🔊</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">' + ico('spk') + '</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
       }).join('') + '</div>' +
       '<div class="section"><div class="section-head"><h2>اختبر فهمك</h2><span class="muted">' + d.qs.length + ' أسئلة</span></div>' +
       d.qs.map(function (q, qi) {
@@ -824,7 +825,7 @@
           }).join('') + '</div>';
       }).join('') +
       '<button class="btn btn-primary" data-act="dlg-check" style="width:100%">تحقق من إجاباتي</button>' +
-      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت المحادثة دي قبل كده ✅</div>' : '') +
+      (done ? '<div class="muted" style="margin-top:10px;font-size:12.5px">خلصت المحادثة دي قبل كده</div>' : '') +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/dialogues" style="width:100%">كل المحادثات</button></div></div>';
   }
 
@@ -847,11 +848,11 @@
     var st = sts.length ? sts[doy % sts.length] : null;
     var dg = dgs.length ? dgs[doy % dgs.length] : null;
     var items = [];
-    items.push({ min: 5, icon: '🗂️', title: 'راجع كلماتك', sub: dueWords().length + ' كلمة مستنية المراجعة', href: '/review' });
-    if (next) items.push({ min: 8, icon: '📘', title: 'درس جديد', sub: next.lesson.title, lessonId: next.lesson.id });
-    if (doy % 2 === 0 && st) items.push({ min: 4, icon: '📖', title: 'قصة قصيرة', sub: st.title, href: '/story/' + st.id });
-    else if (dg) items.push({ min: 4, icon: '🗣️', title: 'محادثة موقف', sub: dg.title, href: '/dialogue/' + dg.id });
-    items.push({ min: 3, icon: '⚡', title: 'تحدي اليوم', sub: '5 أسئلة سريعة', href: '/challenge' });
+    items.push({ min: 5, icon: 'cards', title: 'راجع كلماتك', sub: dueWords().length + ' كلمة مستنية المراجعة', href: '/review' });
+    if (next) items.push({ min: 8, icon: 'book', title: 'درس جديد', sub: next.lesson.title, lessonId: next.lesson.id });
+    if (doy % 2 === 0 && st) items.push({ min: 4, icon: 'book', title: 'قصة قصيرة', sub: st.title, href: '/story/' + st.id });
+    else if (dg) items.push({ min: 4, icon: 'spk', title: 'محادثة موقف', sub: dg.title, href: '/dialogue/' + dg.id });
+    items.push({ min: 3, icon: 'bolt', title: 'تحدي اليوم', sub: '5 أسئلة سريعة', href: '/challenge' });
     return items;
   }
   function renderPlan() {
@@ -866,13 +867,13 @@
       '<div class="section">' + items.map(function (it, i) {
         var done = !!st.done[i];
         return '<div class="card" style="margin-bottom:10px"><div class="row" style="gap:12px;align-items:center">' +
-          '<div style="font-size:22px">' + it.icon + '</div>' +
+          '<div style="font-size:22px">' + ico(it.icon) + '</div>' +
           '<div class="grow"><div style="font-weight:700;font-size:14px">' + esc(it.title) + '</div>' +
           '<div class="muted" style="font-size:12px;margin-top:2px" dir="auto">' + esc(it.sub) + ' · ' + it.min + ' دقايق</div></div>' +
           '<div style="display:flex;flex-direction:column;gap:6px">' +
           '<button class="btn btn-primary" style="padding:8px 12px;font-size:12.5px" data-act="' + (it.lessonId ? 'plan-open-lesson' : 'go') + '"' +
           (it.lessonId ? ' data-id="' + it.lessonId + '"' : ' data-href="' + it.href + '"') + '>ابدأ</button>' +
-          '<button class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px" data-act="plan-done" data-i="' + i + '">' + (done ? '✅ تم' : 'علّم كتم') + '</button></div>' +
+          '<button class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px" data-act="plan-done" data-i="' + i + '">' + (done ? ico('check') + ' تم' : 'علّم كتم') + '</button></div>' +
           '</div></div>';
       }).join('') +
       '<div class="muted" style="font-size:12px;margin-top:6px">دوس على "تم" بعد ما تخلص الخطوة، وهتلاقي الخطة اتحدثت بكرة الصبح.</div></div>';
@@ -905,8 +906,8 @@
     CH = { qs: buildChallenge(), a: {} };
     var today = S.challenge[todayStr()];
     app.innerHTML = header('تحدي اليوم', 'خمس كلمات في دقيقة — يثبت اللي اتعلمته') +
-      '<div class="section"><div class="card"><div class="row" style="align-items:center"><div class="grow"><div style="font-weight:700;font-size:14px">🔥 ' + challengeStreak() + ' يوم متواصل</div>' +
-      '<div class="muted" style="font-size:12px;margin-top:2px">' + (challengeDoneToday() ? 'خلصت تحدي النهاردة ✅' : 'لسه مخلصتش تحدي النهاردة') + '</div></div>' +
+      '<div class="section"><div class="card"><div class="row" style="align-items:center"><div class="grow"><div style="font-weight:700;font-size:14px">' + ico('flame') + ' ' + challengeStreak() + ' يوم متواصل</div>' +
+      '<div class="muted" style="font-size:12px;margin-top:2px">' + (challengeDoneToday() ? 'خلصت تحدي النهاردة' : 'لسه مخلصتش تحدي النهاردة') + '</div></div>' +
       (today ? '<div class="pill" style="background:#ecfdf5;color:#047857">' + (today.score || 0) + '/5</div>' : '') + '</div></div></div>' +
       '<div class="section">' + CH.qs.map(function (q, qi) {
         return '<div class="qbox" style="margin-bottom:12px"><div class="qtext en" dir="ltr">' + esc(q.q) + '</div><div class="muted" style="margin-bottom:6px">إيه معناها؟</div>' +
@@ -936,16 +937,16 @@
       '<div class="section"><div class="muted" style="font-size:13px;margin-bottom:10px">' + esc(t.intro) + '</div>' +
       t.terms.map(function (x) {
         var saved = S.words.some(function (w) { return w.en === x[0]; });
-        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(x[0]) + '">🔊</button>' +
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(x[0]) + '">' + ico('spk') + '</button>' +
           '<div class="grow"><div class="w en">' + esc(x[0]) + '</div><div class="ar">' + esc(x[1]) + '</div>' +
           '<div class="ex"><span class="en">' + esc(x[2]) + '</span><br><span style="color:#94a3b8">' + esc(x[3]) + '</span></div></div>' +
-          '<button class="star ' + (saved ? 'on' : '') + '" data-act="word" data-en="' + esc(x[0]) + '" data-ar="' + esc(x[1]) + '" data-ex="' + esc(x[2]) + '">★</button></div>';
+          '<button class="star ' + (saved ? 'on' : '') + '" data-act="word" data-en="' + esc(x[0]) + '" data-ar="' + esc(x[1]) + '" data-ex="' + esc(x[2]) + '">' + ico('star') + '</button></div>';
       }).join('') +
       '<div class="section-head" style="margin-top:18px"><h2>جمل جاهزة</h2></div>' +
       t.phrases.map(function (ph) {
-        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">🔊</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
+        return '<div class="vocab"><button class="speak" data-act="say" data-text="' + esc(ph[0]) + '">' + ico('spk') + '</button><div class="grow"><div class="en">' + esc(ph[0]) + '</div><div class="ar">' + esc(ph[1]) + '</div></div></div>';
       }).join('') +
-      '<div class="muted" style="font-size:12px;margin-top:10px">دوس ★ تحفظ الكلمة في كلماتي، وهتلاقيها في المراجعة.</div></div>';
+      '<div class="muted" style="font-size:12px;margin-top:10px">دوس ' + ico('star') + ' تحفظ الكلمة في كلماتي، وهتلاقيها في المراجعة.</div></div>';
   }
 
   /* ---------------- daily podcast (device speech) ---------------- */
@@ -978,14 +979,14 @@
     app.innerHTML = header('بودكاست اليوم', 'دقيقتين لثلاثة سماع كل يوم — صوت من موبايلك') +
       '<div class="section"><div class="card"><div class="row" style="gap:10px">' +
       '<button class="btn btn-primary grow" data-act="pc-play" data-i="' + (cur >= 0 ? cur : 0) + '">' + (PC.playing ? 'شغال…' : '▶ شغّل') + '</button>' +
-      '<button class="btn btn-ghost grow" data-act="pc-stop">⏹ وقف</button></div>' +
+      '<button class="btn btn-ghost grow" data-act="pc-stop"> وقف</button></div>' +
       '<div class="muted" style="font-size:12px;margin-top:8px">الصوت بيتولد من موبايلك (مش ملف محمّل)، فمحتاج نت في أول مرة بس عشان تحميل الأصوات.</div></div></div>' +
       '<div class="section">' + PC.lines.map(function (l, i) {
         var on = i === cur && PC.playing;
         return '<div class="line" style="border-radius:14px;padding:10px 12px;margin-bottom:8px;' + (on ? 'background:#ecfdf5;border:1px solid #a7f3d0' : 'background:#fff;border:1px solid #eef2f7') + '">' +
           '<div class="grow"><div class="en2 en" dir="ltr" style="font-weight:600">' + esc(l.en) + '</div>' +
           '<div class="ar2">' + esc(l.ar) + '</div></div>' +
-          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">🔊</button></div>';
+          '<button class="speak" style="width:32px;height:32px;font-size:15px" data-act="say" data-text="' + esc(l.en) + '">' + ico('spk') + '</button></div>';
       }).join('') + '</div>';
   }
   function pcStop() {
@@ -1015,9 +1016,9 @@
       (S.words.length ? S.words.map(function (w, i) {
         return '<div class="mrow"><div class="grow"><div class="en" style="font-weight:600">' + esc(w.en) + '</div>' +
           '<div class="muted" style="font-size:12.5px">' + esc(w.ar || '') + '</div></div>' +
-          '<button class="speak" data-act="say" data-text="' + esc(w.en) + '">🔊</button>' +
-          '<button class="speak" data-act="mw-del" data-i="' + i + '">🗑️</button></div>';
-      }).join('') : '<div class="empty"><div class="i">📝</div><h3>لسه مفيش كلمات</h3><p style="margin-top:6px">ضيف أول كلمة من فوق.</p></div>') + '</div>';
+          '<button class="speak" data-act="say" data-text="' + esc(w.en) + '">' + ico('spk') + '</button>' +
+          '<button class="speak" data-act="mw-del" data-i="' + i + '">' + ico('trash') + '</button></div>';
+      }).join('') : '<div class="empty"><div class="i">' + ico('pen') + '</div><h3>لسه مفيش كلمات</h3><p style="margin-top:6px">ضيف أول كلمة من فوق.</p></div>') + '</div>';
   }
   function cmpEncode(o) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } }
   function cmpDecode(p) { try { var q = String(p).replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(q)))); } catch (e) { return null; } }
@@ -1057,19 +1058,19 @@
   function renderKids() {
     var lv = level('a1');
     var units = (lv && lv.units) || [];
-    app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🧸</div><div>هيا نتعلم</div></div><div class="spacer"></div>' +
-      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/">✕</button></div>' +
+    app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">' + ico('star') + '</div><div>هيا نتعلم</div></div><div class="spacer"></div>' +
+      '<button class="icon-btn" style="background:rgba(255,255,255,.18);color:#fff;box-shadow:none" data-act="go" data-href="/">' + ico('x') + '</button></div>' +
       '<h1>إنجليزي للأطفال</h1><p>دروس كبيرة وواضحة، وكلمات بصور</p></div>' +
       '<div class="section">' + units.map(function (u, ui) {
-        var emoji = ['🐣', '🍎', '🐶', '🚗', '🏠', '🎨', '🌞', '🎈'][ui % 8];
-        return '<div class="card" style="margin-bottom:12px"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">' + emoji + '</div>' +
+        var kidIcons = ['star', 'book', 'dict', 'play', 'home', 'pen', 'sun', 'spk'][ui % 8];
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="gap:12px;align-items:center"><div style="font-size:34px">' + ico(kidIcons) + '</div>' +
           '<div class="grow"><div style="font-weight:800;font-size:17px">' + esc(u.title) + '</div>' +
           '<div class="muted" style="font-size:13px;margin-top:2px">' + unitDone(u) + ' من ' + u.lessons.length + ' دروس</div></div></div>' +
           '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px">' +
           u.lessons.map(function (le) {
             var done = isDone(le.id);
             return '<button class="btn ' + (done ? 'btn-ghost' : 'btn-primary') + '" style="padding:14px 10px;font-size:14px" data-act="open-lesson" data-id="' + le.id + '">' +
-              (done ? '⭐ ' : '▶ ') + esc(le.title) + '</button>';
+              (done ? ico('star') + ' ' : ico('play') + ' ') + esc(le.title) + '</button>';
           }).join('') + '</div></div>';
       }).join('') + '</div>';
   }
@@ -1090,8 +1091,8 @@
       '<div class="section"><div class="card"><div class="en" dir="ltr" style="font-size:18px;font-weight:700;line-height:1.5">' + esc(cur.en) + '</div>' +
       '<div class="muted" style="margin-top:6px;font-size:13px">' + esc(cur.ar) + '</div>' +
       '<div class="row" style="gap:10px;margin-top:14px">' +
-      '<button class="btn btn-indigo grow" data-act="say" data-text="' + esc(cur.en) + '">🔊 اسمع الموديل</button>' +
-      (PR.state === 'rec' ? '<button class="btn btn-primary grow" data-act="pr-stop">⏹ وقف التسجيل</button>' : '<button class="btn btn-primary grow" data-act="pr-rec">🎙️ سجّل صوتك</button>') +
+      '<button class="btn btn-indigo grow" data-act="say" data-text="' + esc(cur.en) + '">' + ico('spk') + ' اسمع الموديل</button>' +
+      (PR.state === 'rec' ? '<button class="btn btn-primary grow" data-act="pr-stop">' + ico('x') + ' وقف التسجيل</button>' : '<button class="btn btn-primary grow" data-act="pr-rec">' + ico('mic') + ' سجّل صوتك</button>') +
       '</div>' +
       (PR.url ? '<div style="margin-top:12px"><div class="muted" style="font-size:12px;margin-bottom:6px">صوتك:</div><audio controls src="' + PR.url + '" style="width:100%"></audio></div>' : '') +
       '<div class="row" style="gap:10px;margin-top:12px">' +
@@ -1129,9 +1130,9 @@
         return '<div class="mrow"><div class="grow"><div class="mq">' + esc(m.q) + '</div>' +
           '<div class="ma en" dir="ltr">' + esc(m.correct) + '</div>' +
           '<div class="muted" style="font-size:11.5px">' + esc(les ? les.lesson.title : '') + ' · غلطتها ' + (m.n || 1) + ' مرة</div></div>' +
-          '<button class="speak" data-act="say" data-text="' + esc(m.correct) + '">🔊</button></div>';
+          '<button class="speak" data-act="say" data-text="' + esc(m.correct) + '">' + ico('spk') + '</button></div>';
       }).join('') + '<div style="margin-top:14px"><button class="btn btn-ghost" data-act="mistakes-clear">امسح السجل</button></div></div>'
-        : '<div class="empty"><div class="i">✅</div><h3>مفيش أخطاء محفوظة</h3><p style="margin-top:6px">كل غلطة في التمارين بتتحفظ هنا لوحدها عشان تراجعها.</p></div>');
+        : '<div class="empty"><div class="i">' + ico('check') + '</div><h3>مفيش أخطاء محفوظة</h3><p style="margin-top:6px">كل غلطة في التمارين بتتحفظ هنا لوحدها عشان تراجعها.</p></div>');
   }
 
   /* ---------------- review ---------------- */
@@ -1139,7 +1140,7 @@
   function renderReview() {
     if (!S.words.length) {
       app.innerHTML = header('المراجعة', 'الكلمات اللي حفظتها بالنجمة') +
-        '<div class="empty"><div class="i">🗂️</div><h3>لسه مفيش كلمات محفوظة</h3><p style="margin-top:6px">في أي درس، دوس على ★ جنب الكلمة عشان تتحفظ هنا وتراجعها بعدين.</p>' +
+        '<div class="empty"><div class="i">' + ico('cards') + '</div><h3>لسه مفيش كلمات محفوظة</h3><p style="margin-top:6px">في أي درس، دوس على ' + ico('star') + ' جنب الكلمة عشان تتحفظ هنا وتراجعها بعدين.</p>' +
         '<div style="margin-top:16px"><button class="btn btn-primary" data-act="go" data-href="/learn">روح للدروس</button></div></div>';
       return;
     }
@@ -1148,15 +1149,15 @@
     var w = order[R.i % order.length];
     app.innerHTML = header('المراجعة', S.words.length + ' كلمة محفوظة · ' + (due.length ? due.length + ' مستحق للمراجعة دلوقتي' : 'كله متظبط النهاردة')) +
       '<div class="section"><div class="flash ' + (R.flip ? 'flipped' : '') + '" data-act="flip"><div class="flash-in">' +
-      '<div class="face front"><div class="big-en en">' + esc(w.en) + '</div><button class="speak" data-act="say" data-text="' + esc(w.en) + '">🔊</button><div class="muted">دوس تقلب</div></div>' +
+      '<div class="face front"><div class="big-en en">' + esc(w.en) + '</div><button class="speak" data-act="say" data-text="' + esc(w.en) + '">' + ico('spk') + '</button><div class="muted">دوس تقلب</div></div>' +
       '<div class="face back"><div class="big-ar">' + esc(w.ar) + '</div>' + (w.ex ? '<div class="en" style="font-size:13px;opacity:.85;direction:ltr">' + esc(w.ex) + '</div>' : '') + '</div>' +
       '</div></div>' +
-      '<div class="row" style="margin-top:14px;gap:10px"><button class="btn btn-line grow" data-act="srs-again" data-en="' + esc(w.en) + '">مش عارف 🤔</button>' +
-      '<button class="btn btn-primary grow" data-act="srs-know" data-en="' + esc(w.en) + '">عرفتها ✅</button></div>' +
+      '<div class="row" style="margin-top:14px;gap:10px"><button class="btn btn-line grow" data-act="srs-again" data-en="' + esc(w.en) + '">مش عارف </button>' +
+      '<button class="btn btn-primary grow" data-act="srs-know" data-en="' + esc(w.en) + '">' + ico('check') + ' عرفتها</button></div>' +
       '<div class="row" style="margin-top:10px;gap:10px"><button class="btn btn-ghost grow" data-act="rev-prev">↷ السابقة</button>' +
       '<button class="btn btn-ghost grow" data-act="rev-next">التالية ↶</button></div>' +
       '<div class="muted" style="text-align:center;margin-top:10px">' + (R.i + 1) + ' من ' + order.length + '</div>' +
-      '<div style="margin-top:18px"><button class="btn btn-indigo" data-act="quiz-words">اختبرني في الكلمات ⚡</button></div>' +
+      '<div style="margin-top:18px"><button class="btn btn-indigo" data-act="quiz-words">اختبرني في الكلمات ' + ico('bolt') + '</button></div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/progress">شوف تقدمي</button></div></div>';
   }
 
@@ -1176,7 +1177,7 @@
   function renderProgress() {
     var a1 = C.levels[0], s = levelStats(a1);
     app.innerHTML = header('تقدمي', 'كل حاجة بتتسجل على الجهاز') +
-      '<div class="section"><div class="card"><div class="row"><div class="grow"><div class="muted">إجمالي النقط</div><div style="font-size:26px;font-weight:800;color:#0f766e">' + S.xp + ' XP</div></div><div style="text-align:center"><div class="muted">أيام متواصلة</div><div style="font-size:26px;font-weight:800;color:#c2410c">🔥 ' + S.streak.n + '</div></div></div></div></div>' +
+      '<div class="section"><div class="card"><div class="row"><div class="grow"><div class="muted">إجمالي النقط</div><div style="font-size:26px;font-weight:800;color:#0f766e">' + S.xp + ' XP</div></div><div style="text-align:center"><div class="muted">أيام متواصلة</div><div style="font-size:26px;font-weight:800;color:#c2410c">' + ico('flame') + ' ' + S.streak.n + '</div></div></div></div></div>' +
       '<div class="section"><div class="section-head"><h2>المستوى A1</h2><span class="muted">' + s.done + '/' + s.total + '</span></div><div class="card">' +
       (a1.units || []).map(function (u) {
         return '<div style="margin-bottom:12px"><div class="row" style="margin-bottom:5px"><div class="grow" style="font-size:13.5px;font-weight:600">' + esc(u.title) + '</div><div class="muted" style="font-size:12px">' + unitDone(u) + '/' + u.lessons.length + '</div></div><div class="bar"><i style="width:' + unitPct(u) + '%"></i></div></div>';
@@ -1187,8 +1188,8 @@
       '<div class="stat-line"><span>آخر درس</span><b>' + (S.last ? esc((findLesson(S.last.lessonId) || { lesson: { title: 'اختبار كلمات' } }).lesson.title) : '—') + '</b></div>' +
       '</div></div>' +
       '<div class="section"><div class="row" style="gap:10px">' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mistakes"><div style="font-size:24px">📝</div><div style="font-weight:700;font-size:13px;margin-top:4px">أخطائي (' + S.mistakes.length + ')</div></button>' +
-      '<button class="card grow" style="text-align:center" data-act="go" data-href="/dict"><div style="font-size:24px">🔎</div><div style="font-weight:700;font-size:13px;margin-top:4px">القاموس</div></button></div></div>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mistakes"><div style="font-size:24px">' + ico('pen') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">أخطائي (' + S.mistakes.length + ')</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/dict"><div style="font-size:24px">' + ico('dict') + '</div><div style="font-weight:700;font-size:13px;margin-top:4px">القاموس</div></button></div></div>' +
       '<div class="section"><button class="btn btn-ghost" data-act="go" data-href="/settings">الإعدادات</button></div>';
   }
 
@@ -1213,7 +1214,7 @@
       '<div class="set-row"><div><div class="lb">صوت النطق</div><div class="hint">الأصوات المتاحة: ' + voices.length + '</div></div></div>' +
       '<select id="voiceSel" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;direction:ltr">' +
       '<option value="">تلقائي (أفضل صوت متاح)</option>' + voices.map(function (v) { return '<option value="' + esc(v.name) + '"' + (S.settings.voice === v.name ? ' selected' : '') + '>' + esc(v.name + ' — ' + v.lang) + '</option>'; }).join('') + '</select>' +
-      '<div style="margin-top:10px"><button class="btn btn-line" data-act="say" data-text="Hello, how are you today?">🔊 جرّب الصوت</button></div>' +
+      '<div style="margin-top:10px"><button class="btn btn-line" data-act="say" data-text="Hello, how are you today?">' + ico('spk') + ' جرّب الصوت</button></div>' +
       '<div class="muted" style="margin-top:8px;font-size:12px">لو مفيش غير صوت واحد، نزّل أصوات من إعدادات الآيفون ← إمكانية الوصول ← المحتوى المنطوق.</div></div></div>' +
       '<div class="section"><div class="section-head"><h2>الاسم على الشهادة</h2></div><div class="card">' +
       '<input id="setName" class="dict-q" placeholder="اسمك زي ما تحب يظهر" value="' + esc(S.name || '') + '">' +
@@ -1226,7 +1227,7 @@
       '<div class="section"><div class="section-head"><h2>عن التطبيق</h2></div><div class="card">' +
       '<div class="set-row"><div class="lb">الإصدار</div><div class="muted" dir="ltr">v' + APPV + '</div></div>' +
       '<div class="set-row"><div class="lb">آخر تحديث</div><div class="muted">' + (lastUp ? esc(lastUp) : '—') + '</div></div>' +
-      '<div class="set-row"><div><div class="lb">تثبيت على الشاشة</div><div class="hint">مشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية</div></div></div>' +
+      '<div class="set-row"><div><div class="lb">تثبيت على الشاشة</div><div class="hint">مشاركة ← إضافة إلى الشاشة الرئيسية</div></div></div>' +
       '</div></div>' +
       '<div class="section"><button class="btn btn-ghost" style="color:#b91c1c" data-act="reset">امسح كل التقدم</button></div>' +
       '<div class="section" style="text-align:center"><div class="muted" style="font-size:12px" dir="ltr">H.TARRAD · v1.0</div></div>';
@@ -1251,7 +1252,7 @@
     app.innerHTML = header('الحروف والأصوات', 'اضغط على أي حرف تسمع نطقه') +
       '<div class="section">' + C.alphabet.map(function (a) {
         return '<div class="letter"><div class="l">' + esc(a.l) + '</div><div class="grow"><div class="n">' + esc(a.name) + '</div><div class="s">' + esc(a.ex) + ' — ' + esc(a.exAr) + '</div></div>' +
-          '<button class="speak" data-act="say" data-text="' + esc(a.ex) + '">🔊</button></div>';
+          '<button class="speak" data-act="say" data-text="' + esc(a.ex) + '">' + ico('spk') + '</button></div>';
       }).join('') + '</div>';
   }
 
@@ -1261,7 +1262,7 @@
     if (!t) return;
     var act = t.dataset.act;
     if (act === 'go') { e.preventDefault(); go(t.dataset.href); return; }
-    if (act === 'soon') { toast('المستوى ده جاي قريب 🚀'); return; }
+    if (act === 'soon') { toast('المستوى ده جاي قريب '); return; }
     if (act === 'back') { history.length > 1 ? history.back() : go('/'); return; }
     if (act === 'exit') { if (P && P.custom) { P = null; go('/review'); } else { P = null; go('/'); } return; }
     if (act === 'open-lesson') { go('/lesson/' + t.dataset.id); return; }
@@ -1271,7 +1272,7 @@
       var en = t.dataset.en, ar = t.dataset.ar, ex = t.dataset.ex;
       var i = S.words.findIndex(function (w) { return w.en === en; });
       if (i >= 0) { S.words.splice(i, 1); t.classList.remove('on'); toast('اتشالت من المراجعة'); }
-      else { S.words.push({ en: en, ar: ar, ex: ex, at: Date.now(), box: 0, due: Date.now() }); t.classList.add('on'); toast('اتحفظت للمراجعة ⭐'); }
+      else { S.words.push({ en: en, ar: ar, ex: ex, at: Date.now(), box: 0, due: Date.now() }); t.classList.add('on'); toast('اتحفظت للمراجعة '); }
       save(); return;
     }
     if (act === 'pick') {
@@ -1344,7 +1345,7 @@
     if (act === 't-check') {
       if (!T || T.locked) return;
       var sel = document.querySelector('.qbox .opt.sel');
-      if (!sel) { toast('اختار إجابة الأول 🙂'); return; }
+      if (!sel) { toast('اختار إجابة الأول '); return; }
       var q = T.qs[T.i];
       var right = Number(sel.dataset.i) === q.answer;
       sel.classList.add(right ? 'ok' : 'bad');
@@ -1371,7 +1372,7 @@
       if (!en) { toast('اكتب الكلمة الأول'); return; }
       if (S.words.some(function (w) { return w.en.toLowerCase() === en.toLowerCase(); })) { toast('الكلمة موجودة عندك'); return; }
       S.words.push({ en: en, ar: ar, ex: '', at: Date.now(), box: 0, due: Date.now() });
-      save(); toast('اتضافت ✅'); renderMyWords(); return;
+      save(); toast('اتضافت '); renderMyWords(); return;
     }
     if (act === 'mw-del') {
       S.words.splice(Number(t.dataset.i), 1); save(); renderMyWords(); return;
@@ -1379,7 +1380,7 @@
     if (act === 'cmp-share') {
       var link = compareLink();
       var off = (typeof navigator.onLine === 'boolean' && !navigator.onLine);
-      var okMsg = off ? 'اللينك اتنسخ ✅ بس محتاج نت عشان تبعته' : 'اتنسخ اللينك ✅ ابعته لصاحبك';
+      var okMsg = off ? 'اللينك اتنسخ  بس محتاج نت عشان تبعته' : 'اتنسخ اللينك  ابعته لصاحبك';
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link); toast(okMsg); }
         else { window.prompt('انسخ اللينك ده وابعته:', link); }
@@ -1396,7 +1397,7 @@
       var firstAll = pall && !stt.awarded;
       if (firstAll) { stt.awarded = true; S.xp += 20; }
       save(); renderPlan();
-      toast(firstAll ? 'خطة النهاردة خلصت 🎉 +20 XP' : 'اتعلمت ✅');
+      toast(firstAll ? 'خطة النهاردة خلصت  +20 XP' : 'اتعلمت ');
       return;
     }
     if (act === 'plan-open-lesson') { go('/lesson/' + t.dataset.id); return; }
@@ -1407,7 +1408,7 @@
     }
     if (act === 'ch-check') {
       if (!CH.qs.length) return;
-      if (Object.keys(CH.a).length < CH.qs.length) { toast('جاوب الخمسة الأول 🙂'); return; }
+      if (Object.keys(CH.a).length < CH.qs.length) { toast('جاوب الخمسة الأول '); return; }
       var cright = 0;
       CH.qs.forEach(function (q, qi) {
         var chosen = CH.a[qi], box = document.querySelectorAll('.qbox')[qi];
@@ -1424,7 +1425,7 @@
       S.challenge[k] = { score: Math.max(cright, (S.challenge[k] && S.challenge[k].score) || 0), at: Date.now() };
       if (first) S.xp += 10;
       save();
-      toast(cright + ' من 5 صح' + (first ? ' 🎉 +10 XP' : ''));
+      toast(cright + ' من 5 صح' + (first ? '  +10 XP' : ''));
       return;
     }
     if (act === 'dlg-pick') {
@@ -1434,7 +1435,7 @@
     }
     if (act === 'dlg-check') {
       var dd = findDialogue(DP.id); if (!dd) return;
-      if (Object.keys(DP.a).length < dd.qs.length) { toast('جاوب كل الأسئلة الأول 🙂'); return; }
+      if (Object.keys(DP.a).length < dd.qs.length) { toast('جاوب كل الأسئلة الأول '); return; }
       var dright = 0;
       dd.qs.forEach(function (q, qi) {
         var chosen = DP.a[qi], box = document.querySelectorAll('.qbox')[qi];
@@ -1449,7 +1450,7 @@
       });
       var dall = dright === dd.qs.length;
       if (dall && !S.dialogues[DP.id]) { S.dialogues[DP.id] = { done: true, at: Date.now() }; S.xp += 15; save(); }
-      toast(dright + ' من ' + dd.qs.length + ' صح' + (dall ? ' 🎉 +15 XP' : ''));
+      toast(dright + ' من ' + dd.qs.length + ' صح' + (dall ? '  +15 XP' : ''));
       return;
     }
     if (act === 'story-pick') {
@@ -1460,7 +1461,7 @@
     if (act === 'story-check') {
       var s = findStory(SP.id); if (!s) return;
       var asked = Object.keys(SP.a);
-      if (asked.length < s.qs.length) { toast('جاوب كل الأسئلة الأول 🙂'); return; }
+      if (asked.length < s.qs.length) { toast('جاوب كل الأسئلة الأول '); return; }
       var right = 0;
       s.qs.forEach(function (q, qi) {
         var chosen = SP.a[qi];
@@ -1476,7 +1477,7 @@
       });
       var all = right === s.qs.length;
       if (all && !S.stories[SP.id]) { S.stories[SP.id] = { done: true, at: Date.now() }; S.xp += 15; save(); }
-      toast(right + ' من ' + s.qs.length + ' صح' + (all ? ' 🎉 +15 XP' : ''));
+      toast(right + ' من ' + s.qs.length + ' صح' + (all ? '  +15 XP' : ''));
       return;
     }
     if (act === 'dict-close') { closeDict(); return; }
@@ -1484,7 +1485,7 @@
     if (act === 'dict-save') {
       var den = t.dataset.en, dar = t.dataset.ar;
       var di = S.words.findIndex(function (w) { return w.en === den; });
-      if (di < 0) { S.words.push({ en: den, ar: dar, ex: '', at: Date.now(), box: 0, due: Date.now() }); save(); toast('اتحفظت في كلماتي ⭐'); }
+      if (di < 0) { S.words.push({ en: den, ar: dar, ex: '', at: Date.now(), box: 0, due: Date.now() }); save(); toast('اتحفظت في كلماتي '); }
       else toast('محفوظة عندك أصلاً');
       return;
     }
@@ -1493,7 +1494,7 @@
     if (act === 'theme-set') { setThemePref(t.dataset.v); renderSettings(); return; }
     if (act === 'fs') { S.settings.fs = t.dataset.v; save(); applyFontScale(); renderSettings(); return; }
     if (act === 'sound') { S.settings.sound = t.dataset.v === '1'; save(); renderSettings(); return; }
-    if (act === 'name-save') { var ni = document.getElementById('setName'); S.name = ((ni && ni.value) || '').trim(); save(); toast('اتحفظ الاسم ✅'); return; }
+    if (act === 'name-save') { var ni = document.getElementById('setName'); S.name = ((ni && ni.value) || '').trim(); save(); toast('اتحفظ الاسم '); return; }
     if (act === 'sw-update') {
       if (!('serviceWorker' in navigator)) { toast('التحديث مش مدعوم هنا'); return; }
       navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).then(function () {
@@ -1550,7 +1551,7 @@
   function offlineText() {
     var s = swState();
     if (s === 'none') return 'المتصفح ده مش بيدعم التشغيل بدون نت. كل حاجة بتشتغل وانت متصل، وتقدمك محفوظ برضه.';
-    if (s === 'ready') return '<b>جاهز ✓</b> الدروس والقصص والحوارات والاختبارات كلها محفوظة على جهازك، وبتشتغل من غير نت.<br><b>الصوت</b> بيطلع من صوت الجهاز نفسه، فمحتاج أصوات إنجليزي متحملة على الآيفون (إعدادات ← إمكانية الوصول ← المحتوى المنطوق ← الأصوات).<br><b>ملاحظة:</b> لو مسحت بيانات المواقع من سفاري، التطبيق بيرجع يحتاج نت مرة واحدة عشان ينزّل نفسه تاني.';
+    if (s === 'ready') return '<b>جاهز </b> الدروس والقصص والحوارات والاختبارات كلها محفوظة على جهازك، وبتشتغل من غير نت.<br><b>الصوت</b> بيطلع من صوت الجهاز نفسه، فمحتاج أصوات إنجليزي متحملة على الآيفون (إعدادات ← إمكانية الوصول ← المحتوى المنطوق ← الأصوات).<br><b>ملاحظة:</b> لو مسحت بيانات المواقع من سفاري، التطبيق بيرجع يحتاج نت مرة واحدة عشان ينزّل نفسه تاني.';
     return 'لسه بيتجهّز… سيب التطبيق مفتوح ثانية واحدة وانت على النت، وبعدها هيشتغل بدون نت خالص.';
   }
   function tellOffline(tries) {
@@ -1558,7 +1559,7 @@
       if ((tries || 0) < 20) setTimeout(function () { tellOffline((tries || 0) + 1); }, 3000);
       return;
     }
-    toast('التطبيق بقى يشتغل بدون نت ✓');
+    toast('التطبيق بقى يشتغل بدون نت ');
   }
   function initOffline() {
     if (!('serviceWorker' in navigator)) return;
