@@ -579,16 +579,11 @@
     (lv.units || []).forEach(function (u) {
       u.lessons.forEach(function (le) {
         le.steps.forEach(function (st) {
-          if (st.t === 'choice' || st.t === 'listen') pool.push({ q: st.q, options: st.options.slice(), answer: st.answer });
-          else if (st.t === 'type') { var topts = shuffle([st.answers[0]].concat(pickOtherAnswers(st))); pool.push({ q: st.q, options: topts, answer: topts.indexOf(st.answers[0]) }); }
+          if (st.t === 'choice' || st.t === 'listen') pool.push({ q: st.q, options: st.options.slice(), answer: st.answer, audio: st.audio || '' });
         });
       });
     });
     return shuffle(pool).slice(0, n);
-  }
-  function pickOtherAnswers(st) {
-    var wrong = shuffle(['am', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'have', 'has', 'go', 'went', 'will', 'would', 'the', 'a']);
-    return wrong.filter(function (w) { return w !== st.answers[0]; }).slice(0, 2);
   }
   function startTest(kind, levelId) {
     var qs = kind === 'placement' ? shuffle(PLACEMENT.map(function (q) { return { q: q.q, options: q.options.slice(), answer: q.answer }; })) : levelQuestions(levelId, 10);
@@ -601,6 +596,7 @@
     var q = T.qs[T.i], tot = T.qs.length;
     app.innerHTML = header(T.kind === 'placement' ? 'اختبار تحديد المستوى' : 'اختبار المستوى', 'سؤال ' + (T.i + 1) + ' من ' + tot) +
       '<div class="section"><div class="qbox"><div class="qtext en" dir="auto">' + esc(q.q) + '</div>' +
+      (q.audio ? '<div style="text-align:center;margin:4px 0 12px"><button class="speak" style="width:70px;height:70px;border-radius:22px;font-size:30px" data-act="say" data-text="' + esc(q.audio) + '">🔊</button><div class="muted" style="margin-top:6px">دوس تسمع تاني</div></div>' : '') +
       q.options.map(function (o, i) {
         return '<button class="opt" data-act="t-opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span class="' + (/^[\x00-\x7F]+$/.test(o) ? 'en' : '') + '">' + esc(o) + '</span></button>';
       }).join('') + '</div>' +
