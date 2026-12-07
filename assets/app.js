@@ -62,9 +62,21 @@
     }
     return null;
   }
-  function nextUpFrom(level) {
+  function flatLessons(level) {
+    var flat = [];
+    (level.units || []).forEach(function (u) { u.lessons.forEach(function (l) { flat.push({ lesson: l, unit: u, level: level }); }); });
+    return flat;
+  }
+  function nextAfterInLevel(level, lessonId) {
+    var flat = flatLessons(level), at = -1;
+    for (var i = 0; i < flat.length; i++) if (flat[i].lesson.id === lessonId) at = i;
+    for (var j = at + 1; j < flat.length; j++) if (!isDone(flat[j].lesson.id)) return flat[j];
+    for (var k = 0; k < flat.length; k++) if (!isDone(flat[k].lesson.id)) return flat[k];
+    return null;
+  }
+  function nextUpFrom(level, lessonId) {
     if (!level) return nextLesson();
-    var n = nextLessonIn(level);
+    var n = lessonId ? nextAfterInLevel(level, lessonId) : nextLessonIn(level);
     if (n) return n;
     return nextInLevelsFrom(C.levels.indexOf(level) + 1);
   }
@@ -424,7 +436,7 @@
     S.last = { lessonId: id };
     save();
     var f = P.f;
-    var nl = nextUpFrom(f.level);
+    var nl = nextUpFrom(f.level, id);
     app.innerHTML = '<div class="topbar"><div class="topbar-row"><div class="brand"><div class="brand-logo">🎉</div><div>تمام!</div></div><div class="spacer"></div><div class="pill">🔥 ' + S.streak.n + '</div></div></div>' +
       '<div class="done"><div class="big">🎉</div><h2>خلّصت الدرس</h2><p class="muted">' + esc(lesson.title) + '</p>' +
       '<div class="xp">⚡ +' + xp + ' XP</div>' +
