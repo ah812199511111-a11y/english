@@ -7,14 +7,14 @@
 
   /* ---------------- state ---------------- */
   function defaults() {
-    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null };
+    return { v: 1, xp: 0, streak: { n: 0, last: '' }, lessons: {}, words: [], settings: { rate: 0.9, voice: '' }, last: null, mistakes: [] };
   }
   var S = (function () {
     try {
       var r = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (r && r.v === 1) {
         var d = defaults();
-        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null };
+        return { v: 1, xp: r.xp || 0, streak: r.streak || d.streak, lessons: r.lessons || {}, words: r.words || [], settings: Object.assign(d.settings, r.settings || {}), last: r.last || null, mistakes: r.mistakes || [] };
       }
     } catch (e) { }
     return defaults();
@@ -128,6 +128,8 @@
     else if (parts[0] === 'progress') renderProgress();
     else if (parts[0] === 'settings') renderSettings();
     else if (parts[0] === 'alphabet') renderAlphabet();
+    else if (parts[0] === 'dict') renderDict();
+    else if (parts[0] === 'mistakes') renderMistakes();
     else renderHome();
   }
   window.addEventListener('hashchange', route);
@@ -281,6 +283,7 @@
         var rec = P.per[P.i] || (P.per[P.i] = { tries: 0 });
         rec.tries++;
         rec.ok = !!r.ok;
+        if (!r.ok) logMistake(step, f.lesson.id, P.i);
         markFeedback(box, r, step);
         btn.disabled = false;
         btn.textContent = P.i === total - 1 ? 'إنهاء الدرس' : 'التالي';
@@ -427,6 +430,110 @@
     P = null;
   }
 
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-act],button,input,textarea,select,a,label,.dsheet,.nav')) return;
+    if (window.getSelection && String(window.getSelection()).trim()) return;
+    var w = wordAtPoint(e.clientX, e.clientY);
+    if (w) dictSheet(w);
+  }, true);
+
+  /* ---------------- dictionary (tap any word) ---------------- */
+  var DICT = {};
+  var CORE = { the:'الـ', a:'أداة تنكير', an:'أداة تنكير', is:'يكون (هو/هي)', are:'يكونون', am:'أكون', was:'كان', were:'كانوا', be:'يكون', been:'كان (تصريف تالت)', to:'إلى / عشان', of:'بتاع / من', in:'في', on:'على', at:'عند', and:'و', or:'أو', but:'لكن', not:'مش', no:'لأ', yes:'أيوه', i:'أنا', you:'إنت', he:'هو', she:'هي', it:'هو/هي (لغير العاقل)', we:'إحنا', they:'هما', my:'بتاعي', your:'بتاعك', his:'بتاعه', her:'بتاعها', our:'بتاعنا', their:'بتاعهم', this:'ده', that:'داك', these:'دول', those:'دولاك', with:'مع', for:'عشان', from:'من', by:'بواسطة', do:'يعمل', does:'يعمل', did:'عمل', have:'عندي', has:'عنده', had:'كان عنده', will:'هـ (مستقبل)', would:'كان هـ', can:'يقدر', could:'كان يقدر', should:'لازم', may:'يمكن', might:'يمكن', must:'لازم', what:'إيه', where:'فين', when:'إمتى', who:'مين', why:'ليه', how:'إزاي', there:'هناك', here:'هنا', very:'جداً', more:'أكتر', most:'الأكتر', some:'شوية', any:'أي', all:'كل', one:'واحد', two:'اتنين', three:'تلاتة', day:'يوم', time:'وقت', people:'ناس', good:'كويس', bad:'وحش', big:'كبير', small:'صغير', new:'جديد', old:'قديم', work:'شغل', home:'البيت', school:'مدرسة', water:'مياه', food:'أكل', english:'إنجليزي', arabic:'عربي', city:'مدينة', book:'كتاب', name:'اسم', friend:'صاحب', family:'عيلة', money:'فلوس', year:'سنة', week:'أسبوع', month:'شهر', today:'النهاردة', tomorrow:'بكرة', yesterday:'امبارح', now:'دلوقتي', always:'دايماً', never:'أبداً', often:'كتير', sometimes:'أحياناً', please:'لو سمحت', sorry:'آسف', thanks:'شكراً', thank:'يشكر', hello:'أهلاً', hi:'أهلاً', bye:'سلام', ok:'تمام', okay:'تمام', welcome:'أهلاً', want:'عايز', need:'محتاج', like:'يحب', love:'يحب جداً', know:'يعرف', think:'يفكر', go:'يروح', come:'يجي', see:'يشوف', say:'يقول', tell:'يقول', give:'يدي', take:'ياخد', make:'يعمل', get:'يجيب', find:'يلاقي', use:'يستخدم', try:'يجرب', help:'يساعد', play:'يلعب', read:'يقرأ', write:'يكتب', speak:'يتكلم', listen:'يسمع', learn:'يتعلم', study:'يذاكر', eat:'ياكل', drink:'يشرب', sleep:'ينام', buy:'يشتري', sell:'يبيع', open:'يفتح', close:'يقفل', start:'يبدأ', finish:'يخلص', wait:'يستنى', stop:'يقف', call:'يكلم', ask:'يسأل', answer:'يجاوب', live:'يعيش', run:'يجري', walk:'يمشي', drive:'يسوق', rain:'تمطر', hot:'حر', cold:'برد', happy:'مبسوط', sad:'زعلان', easy:'سهل', hard:'صعب', long:'طويل', short:'قصير', right:'صح', wrong:'غلط', same:'نفس', different:'مختلف', because:'عشان', if:'لو', than:'من', also:'كمان', too:'كمان / أوي', only:'بس', still:'لسه', already:'بالفعل', yet:'لسه', just:'لسه حالاً', about:'عن', after:'بعد', before:'قبل', between:'بين', under:'تحت', over:'فوق', through:'من خلال', into:'جوه', out:'برا', up:'فوق', down:'تحت', back:'رجوع', next:'الجاي', last:'اللي فات', first:'الأول', second:'التاني', other:'تاني', another:'تاني', every:'كل', each:'كل', both:'الاتنين', few:'شوية', little:'شوية', much:'كتير', many:'كتير', enough:'كفاية', really:'بجد', maybe:'يمكن', probably:'على الأغلب', sure:'متأكد', work2:'' };
+  delete CORE.work2;
+  function normWord(s) { return String(s || '').toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '').replace(/'s$/, ''); }
+  (function buildDict() {
+    C.levels.forEach(function (l) {
+      (l.units || []).forEach(function (u) {
+        u.lessons.forEach(function (le) {
+          le.steps.forEach(function (st) {
+            if (st.t === 'vocab') st.items.forEach(function (it) { var k = normWord(it.en); if (k && !DICT[k]) DICT[k] = { en: it.en, ar: it.ar, ex: it.ex || '' }; });
+            if (st.t === 'match') st.pairs.forEach(function (p) { var k = normWord(p[0]); if (k && !DICT[k]) DICT[k] = { en: p[0], ar: p[1], ex: '' }; });
+          });
+        });
+      });
+    });
+    Object.keys(CORE).forEach(function (k) { if (k && !DICT[k]) DICT[k] = { en: k, ar: CORE[k], ex: '' }; });
+  })();
+  function wordAtPoint(x, y) {
+    var range = null;
+    if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (p && p.offsetNode) { range = document.createRange(); range.setStart(p.offsetNode, p.offset); range.collapse(true); } }
+    if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return null;
+    var txt = range.startContainer.textContent, off = range.startOffset, a = off, b = off;
+    while (a > 0 && /[A-Za-z'-]/.test(txt.charAt(a - 1))) a--;
+    while (b < txt.length && /[A-Za-z'-]/.test(txt.charAt(b))) b++;
+    var w = txt.slice(a, b).replace(/^['-]+|['-]+$/g, '');
+    return /^[A-Za-z][A-Za-z'-]{0,30}$/.test(w) ? w : null;
+  }
+  function closeDict() { var el = document.getElementById('dsheet'); if (el) el.remove(); }
+  function dictSheet(word) {
+    var k = normWord(word), d = DICT[k];
+    closeDict();
+    var el = document.createElement('div');
+    el.id = 'dsheet'; el.className = 'dsheet';
+    el.innerHTML = '<div class="dsheet-in"><div class="ds-head"><div class="ds-w en" dir="ltr">' + esc(word) + '</div>' +
+      '<button class="icon-btn" data-act="dict-close">✕</button></div>' +
+      '<div class="ds-ar">' + (d ? esc(d.ar) : 'الكلمة دي مش في القاموس لسه، بس تقدر تسمعها وتحفظها') + '</div>' +
+      (d && d.ex ? '<div class="ds-ex en" dir="ltr">' + esc(d.ex) + '</div>' : '') +
+      '<div class="row" style="gap:10px;margin-top:14px">' +
+      '<button class="btn btn-primary grow" data-act="say" data-text="' + esc(word) + '">🔊 اسمعها</button>' +
+      '<button class="btn btn-ghost grow" data-act="dict-save" data-en="' + esc(d ? d.en : word) + '" data-ar="' + esc(d ? d.ar : '') + '">★ احفظها</button>' +
+      '</div></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+  }
+  function renderDict() {
+    var keys = Object.keys(DICT).sort();
+    app.innerHTML = header('القاموس', 'كل كلمات المنهج · اكتب أي كلمة إنجليزي') +
+      '<div class="section"><input id="dictQ" class="dict-q" placeholder="ابحث بالإنجليزي أو بالعربي" autocomplete="off">' +
+      '<div class="dict-n muted" id="dictN">' + keys.length + ' كلمة</div><div id="dictList"></div></div>';
+    var q = document.getElementById('dictQ');
+    function paint() {
+      var term = normWord(q.value) || q.value.trim();
+      var list = keys.filter(function (k) { return !term || k.indexOf(term) === 0 || DICT[k].ar.indexOf(term) >= 0; }).slice(0, 80);
+      document.getElementById('dictN').textContent = list.length ? (list.length + ' كلمة') : 'مفيش نتيجة';
+      document.getElementById('dictList').innerHTML = list.map(function (k) {
+        return '<button class="dict-row" data-act="dict-open" data-w="' + esc(DICT[k].en) + '"><span class="dr-en en" dir="ltr">' + esc(DICT[k].en) + '</span><span class="dr-ar">' + esc(DICT[k].ar) + '</span></button>';
+      }).join('');
+    }
+    q.addEventListener('input', paint);
+    paint();
+  }
+
+  /* ---------------- spaced repetition ---------------- */
+  var SRS_STEPS = [1, 3, 7, 14, 30, 60];
+  function srsUpdate(en, ok) {
+    var w = S.words.find(function (x) { return x.en === en; }); if (!w) return;
+    w.box = ok ? Math.min((w.box || 0) + 1, SRS_STEPS.length - 1) : 0;
+    w.due = Date.now() + SRS_STEPS[w.box] * 86400000;
+    save();
+  }
+  function dueWords() { var now = Date.now(); return S.words.filter(function (w) { return !w.due || w.due <= now; }); }
+
+  /* ---------------- mistake log ---------------- */
+  function logMistake(step, lessonId, idx) {
+    var id = lessonId + ':' + idx;
+    var correct = step.answers ? step.answers[0] : (step.options ? step.options[step.answer] : '');
+    var m = S.mistakes.find(function (x) { return x.id === id; });
+    if (m) { m.n = (m.n || 1) + 1; m.at = Date.now(); }
+    else { S.mistakes.unshift({ id: id, lessonId: lessonId, i: idx, q: step.q || step.title || '', correct: String(correct || ''), at: Date.now(), n: 1 }); }
+    if (S.mistakes.length > 60) S.mistakes.length = 60;
+    save();
+  }
+  function renderMistakes() {
+    var f = null;
+    app.innerHTML = header('أخطائي', S.mistakes.length + ' غلطة محفوظة · راجعها قبل ما تتكرر') +
+      (S.mistakes.length ? '<div class="section">' + S.mistakes.map(function (m) {
+        var les = findLesson(m.lessonId);
+        return '<div class="mrow"><div class="grow"><div class="mq">' + esc(m.q) + '</div>' +
+          '<div class="ma en" dir="ltr">' + esc(m.correct) + '</div>' +
+          '<div class="muted" style="font-size:11.5px">' + esc(les ? les.lesson.title : '') + ' · غلطتها ' + (m.n || 1) + ' مرة</div></div>' +
+          '<button class="speak" data-act="say" data-text="' + esc(m.correct) + '">🔊</button></div>';
+      }).join('') + '<div style="margin-top:14px"><button class="btn btn-ghost" data-act="mistakes-clear">امسح السجل</button></div></div>'
+        : '<div class="empty"><div class="i">✅</div><h3>مفيش أخطاء محفوظة</h3><p style="margin-top:6px">كل غلطة في التمارين بتتحفظ هنا لوحدها عشان تراجعها.</p></div>');
+  }
+
   /* ---------------- review ---------------- */
   var R = { i: 0, flip: false };
   function renderReview() {
@@ -436,15 +543,19 @@
         '<div style="margin-top:16px"><button class="btn btn-primary" data-act="go" data-href="/learn">روح للدروس</button></div></div>';
       return;
     }
-    var w = S.words[R.i % S.words.length];
-    app.innerHTML = header('المراجعة', S.words.length + ' كلمة محفوظة · دوس على البطاقة تقلبها') +
+    var due = dueWords();
+    var order = due.length ? due.concat(S.words.filter(function (x) { return due.indexOf(x) < 0; })) : S.words.slice();
+    var w = order[R.i % order.length];
+    app.innerHTML = header('المراجعة', S.words.length + ' كلمة محفوظة · ' + (due.length ? due.length + ' مستحق للمراجعة دلوقتي' : 'كله متظبط النهاردة')) +
       '<div class="section"><div class="flash ' + (R.flip ? 'flipped' : '') + '" data-act="flip"><div class="flash-in">' +
       '<div class="face front"><div class="big-en en">' + esc(w.en) + '</div><button class="speak" data-act="say" data-text="' + esc(w.en) + '">🔊</button><div class="muted">دوس تقلب</div></div>' +
       '<div class="face back"><div class="big-ar">' + esc(w.ar) + '</div>' + (w.ex ? '<div class="en" style="font-size:13px;opacity:.85;direction:ltr">' + esc(w.ex) + '</div>' : '') + '</div>' +
       '</div></div>' +
-      '<div class="row" style="margin-top:16px;gap:10px"><button class="btn btn-line grow" data-act="rev-prev">↷ السابقة</button>' +
-      '<button class="btn btn-primary grow" data-act="rev-next">التالية ↶</button></div>' +
-      '<div class="muted" style="text-align:center;margin-top:10px">' + (R.i + 1) + ' من ' + S.words.length + '</div>' +
+      '<div class="row" style="margin-top:14px;gap:10px"><button class="btn btn-line grow" data-act="srs-again" data-en="' + esc(w.en) + '">مش عارف 🤔</button>' +
+      '<button class="btn btn-primary grow" data-act="srs-know" data-en="' + esc(w.en) + '">عرفتها ✅</button></div>' +
+      '<div class="row" style="margin-top:10px;gap:10px"><button class="btn btn-ghost grow" data-act="rev-prev">↷ السابقة</button>' +
+      '<button class="btn btn-ghost grow" data-act="rev-next">التالية ↶</button></div>' +
+      '<div class="muted" style="text-align:center;margin-top:10px">' + (R.i + 1) + ' من ' + order.length + '</div>' +
       '<div style="margin-top:18px"><button class="btn btn-indigo" data-act="quiz-words">اختبرني في الكلمات ⚡</button></div>' +
       '<div style="margin-top:10px"><button class="btn btn-ghost" data-act="go" data-href="/progress">شوف تقدمي</button></div></div>';
   }
@@ -475,6 +586,9 @@
       '<div class="stat-line"><span>كلمات محفوظة</span><b>' + S.words.length + '</b></div>' +
       '<div class="stat-line"><span>آخر درس</span><b>' + (S.last ? esc((findLesson(S.last.lessonId) || { lesson: { title: 'اختبار كلمات' } }).lesson.title) : '—') + '</b></div>' +
       '</div></div>' +
+      '<div class="section"><div class="row" style="gap:10px">' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/mistakes"><div style="font-size:24px">📝</div><div style="font-weight:700;font-size:13px;margin-top:4px">أخطائي (' + S.mistakes.length + ')</div></button>' +
+      '<button class="card grow" style="text-align:center" data-act="go" data-href="/dict"><div style="font-size:24px">🔎</div><div style="font-weight:700;font-size:13px;margin-top:4px">القاموس</div></button></div></div>' +
       '<div class="section"><button class="btn btn-ghost" data-act="go" data-href="/settings">الإعدادات</button></div>';
   }
 
@@ -522,7 +636,7 @@
       var en = t.dataset.en, ar = t.dataset.ar, ex = t.dataset.ex;
       var i = S.words.findIndex(function (w) { return w.en === en; });
       if (i >= 0) { S.words.splice(i, 1); t.classList.remove('on'); toast('اتشالت من المراجعة'); }
-      else { S.words.push({ en: en, ar: ar, ex: ex, at: Date.now() }); t.classList.add('on'); toast('اتحفظت للمراجعة ⭐'); }
+      else { S.words.push({ en: en, ar: ar, ex: ex, at: Date.now(), box: 0, due: Date.now() }); t.classList.add('on'); toast('اتحفظت للمراجعة ⭐'); }
       save(); return;
     }
     if (act === 'pick') {
@@ -586,6 +700,17 @@
     if (act === 'rev-next') { R.i = (R.i + 1) % S.words.length; R.flip = false; renderReview(); return; }
     if (act === 'rev-prev') { R.i = (R.i - 1 + S.words.length) % S.words.length; R.flip = false; renderReview(); return; }
     if (act === 'quiz-words') { quizWords(); return; }
+    if (act === 'dict-close') { closeDict(); return; }
+    if (act === 'dict-open') { dictSheet(t.dataset.w); return; }
+    if (act === 'dict-save') {
+      var den = t.dataset.en, dar = t.dataset.ar;
+      var di = S.words.findIndex(function (w) { return w.en === den; });
+      if (di < 0) { S.words.push({ en: den, ar: dar, ex: '', at: Date.now(), box: 0, due: Date.now() }); save(); toast('اتحفظت في كلماتي ⭐'); }
+      else toast('محفوظة عندك أصلاً');
+      return;
+    }
+    if (act === 'srs-know' || act === 'srs-again') { srsUpdate(t.dataset.en, act === 'srs-know'); R.flip = false; R.i = 0; renderReview(); return; }
+    if (act === 'mistakes-clear') { S.mistakes = []; save(); renderMistakes(); return; }
     if (act === 'rate') { S.settings.rate = parseFloat(t.dataset.v); save(); renderSettings(); return; }
     if (act === 'reset') {
       if (confirm('متأكد؟ هتمسح كل التقدم والكلمات المحفوظة.')) { localStorage.removeItem(KEY); S = defaults(); save(); go('/'); toast('اتمسح'); }
