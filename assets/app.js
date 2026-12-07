@@ -5,7 +5,7 @@
   var DL = window.DIALOGUES || [];
   var IN = window.INTERESTS || [];
   var KEY = 'engli.v1';
-  var APPV = '45';
+  var APPV = '46';
   function ico(name, cls) { return '<svg class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function markSVG(sz) {
     var r = Math.round(sz * 0.28);
@@ -1306,7 +1306,7 @@
   function renderAlphabet() {
     app.innerHTML = header('الحروف والأصوات', 'اضغط على أي حرف تسمع نطقه') +
       '<div class="section">' + C.alphabet.map(function (a) {
-        return '<div class="letter"><div class="l">' + esc(a.l) + '</div><div class="grow"><div class="n">' + esc(a.name) + '</div><div class="s">' + esc(a.ex) + ' — ' + esc(a.exAr) + '</div></div>' +
+        return '<div class="letter"><div class="l">' + esc(a.l) + '</div><div class="grow"><div class="s" dir="auto">' + esc(a.ex) + ' <span class="sar">— ' + esc(a.exAr) + '</span></div><div class="n">اسم الحرف <b>' + esc(String(a.name).replace(/\s*\([^)]*\)/g, '')) + '</b></div></div>' +
           '<button class="speak" data-act="say" data-text="' + esc(a.ex) + '">' + ico('spk') + '</button></div>';
       }).join('') + '</div>';
   }
